@@ -477,7 +477,7 @@ export default function Sidebar({ open }: { open: boolean }) {
 
 
                 {/* LOGS */}
-                <Link
+                {/* <Link
                     href="/logs"
                     className={`menu-item ${
                         isActive("/logs")
@@ -494,7 +494,7 @@ export default function Sidebar({ open }: { open: boolean }) {
                         Activity Logs
                     </span>
 
-                </Link>
+                </Link> */}
 
             </div>
 

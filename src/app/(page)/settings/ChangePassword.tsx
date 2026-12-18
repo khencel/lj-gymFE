@@ -12,13 +12,57 @@ interface PasswordForm {
 }
 
 interface PasswordResponse {
-    message: string;
+    message?: string;
+    success?: boolean;
+    status?: boolean | string | number;
+    errors?: Record<string, string | string[]>;
 }
 
 const initialForm: PasswordForm = {
     current_password: "",
     new_password: "",
     confirm_password: "",
+};
+
+const DEFAULT_ERROR = "Failed to change password.";
+
+/**
+ * Kinukuha ang unang readable error message mula sa kahit anong shape ng error:
+ * - axios: error.response.data
+ * - fetch wrapper: error.data
+ * - Laravel: { message, errors: { field: [..] } }
+ * - DRF / plain: { field: [..] } | { message } | { error } | { detail }
+ */
+const getErrorMessage = (error: unknown): string => {
+    if (!error) return DEFAULT_ERROR;
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const e = error as any;
+    const data = e?.response?.data ?? e?.data ?? e;
+
+    // Laravel-style: { message, errors: { field: [..] } }
+    if (data?.errors && typeof data.errors === "object") {
+        const first = Object.values(data.errors)[0];
+        if (Array.isArray(first) && first[0]) return String(first[0]);
+        if (typeof first === "string" && first) return first;
+    }
+
+    // { message } | { error } | { detail }
+    if (typeof data?.message === "string" && data.message) return data.message;
+    if (typeof data?.error === "string" && data.error) return data.error;
+    if (typeof data?.detail === "string" && data.detail) return data.detail;
+
+    // DRF-style: { field: [..] }
+    if (data && typeof data === "object") {
+        const first = Object.values(data)[0];
+        if (Array.isArray(first) && first[0]) return String(first[0]);
+        if (typeof first === "string" && first) return first;
+    }
+
+    if (typeof data === "string" && data) return data;
+    if (e instanceof Error && e.message) return e.message;
+
+    return DEFAULT_ERROR;
 };
 
 export default function ChangePassword() {
@@ -30,6 +74,15 @@ export default function ChangePassword() {
     const [toastStatus, setToastStatus] = useState<
         "success" | "error" | "warning" | "info"
     >("info");
+
+    const showMessage = (
+        text: string,
+        type: "success" | "error" | "warning" | "info"
+    ) => {
+        setToastText(text);
+        setToastStatus(type);
+        setShowToast(true);
+    };
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
@@ -44,23 +97,17 @@ export default function ChangePassword() {
         e.preventDefault();
 
         if (!form.current_password || !form.new_password || !form.confirm_password) {
-            setToastText("Please fill in all fields.");
-            setToastStatus("warning");
-            setShowToast(true);
+            showMessage("Please fill in all fields.", "warning");
             return;
         }
 
         if (form.new_password !== form.confirm_password) {
-            setToastText("New password and confirm password do not match.");
-            setToastStatus("warning");
-            setShowToast(true);
+            showMessage("New password and confirm password do not match.", "warning");
             return;
         }
 
         if (form.current_password === form.new_password) {
-            setToastText("New password must be different from current password.");
-            setToastStatus("warning");
-            setShowToast(true);
+            showMessage("New password must be different from current password.", "warning");
             return;
         }
 
@@ -72,31 +119,33 @@ export default function ChangePassword() {
                 form
             );
 
-            setToastText(res.message || "Password changed successfully.");
-            setToastStatus("success");
-            setShowToast(true);
+            // Minsan hindi nag-throw ang API wrapper kahit may error (hal. 200 / 422 na may flag).
+            // Halimbawa: { "current_password": ["Current password is incorrect."] }
+            const hasFieldErrors =
+                !!res &&
+                typeof res === "object" &&
+                ["current_password", "new_password", "confirm_password"].some(
+                    (key) => key in (res as object)
+                );
 
-            setForm(initialForm);
+            const isFailed =
+                hasFieldErrors ||
+                res?.success === false ||
+                res?.status === false ||
+                res?.status === "error" ||
+                res?.status === "failed" ||
+                (res?.errors && Object.keys(res.errors).length > 0);
 
-        } catch (error: unknown) {
-            const errors = error as Record<string, string | string[]>;
-
-            let errorMessage = "Failed to change password.";
-
-            if (errors && typeof errors === "object") {
-
-                const firstError = Object.values(errors)[0];
-
-                if (Array.isArray(firstError)) {
-                    errorMessage = firstError[0] || errorMessage;
-                } else if (typeof firstError === "string") {
-                    errorMessage = firstError;
-                }
+            if (isFailed) {
+                showMessage(getErrorMessage(res), "error");
+                return;
             }
 
-            setToastText(errorMessage);
-            setToastStatus("error");
-            setShowToast(true);
+            showMessage(res?.message || "Password changed successfully.", "success");
+            setForm(initialForm);
+        } catch (error: unknown) {
+            console.log("change-password error:", error); // pang-debug, pwede mo nang tanggalin pag okay na
+            showMessage(getErrorMessage(error), "error");
         } finally {
             setLoading(false);
         }
@@ -173,7 +222,7 @@ export default function ChangePassword() {
                     <button
                         type="submit"
                         className="btn btnSuccess"
-                        style={{ backgroundColor: "#795b40",color: "#fff" }}
+                        style={{ backgroundColor: "#795b40", color: "#fff" }}
                         disabled={loading}
                     >
                         {loading ? "Updating..." : "Update Password"}

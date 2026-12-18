@@ -7,7 +7,7 @@ import styles from "@/app/(auth)/login/login.module.css"
 import { CiLock } from "react-icons/ci";
 import { FaUser } from "react-icons/fa";
 import Link from "next/link";
-import SocMedLogin from "../login/SocMedLogin";
+import SocMedLogin from "../login-test/SocMedLogin";
 import { FaEnvelope, FaUserAlt, FaTransgender, FaBirthdayCake    } from "react-icons/fa";
 
 
