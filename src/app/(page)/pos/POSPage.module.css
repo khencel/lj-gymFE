@@ -890,25 +890,27 @@
 }
 
 .paymentMethods {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
 }
 
 .paymentMethod {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    min-width: 0;
-    height: 58px;
-    padding: 5px 2px;
-    border: 1px solid #e2e8e3;
-    border-radius: 7px;
+    gap: 6px;
+    padding: 10px 4px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
     background: #fff;
     cursor: pointer;
-    transition: .15s ease;
+    transition: all 0.2s ease;
 }
 
 .paymentMethod:hover {
@@ -921,9 +923,14 @@
 }
 
 .paymentLogo {
-    font-size: 17px;
-    font-weight: 800;
-    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 8px;
 }
 
 .cashLogo,
@@ -944,10 +951,10 @@
 }
 
 .paymentLabel {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 600;
-    color: #34443a;
-    line-height: 1;
+    text-align: center;
+    white-space: nowrap;
 }
 
 /* //payment */
@@ -1049,4 +1056,13 @@
 .paymentModalActions button:disabled {
     opacity: .5;
     cursor: not-allowed;
+}
+
+
+.bankLogo {
+    background: #e8efff;
+    color: #2456a6;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
 }

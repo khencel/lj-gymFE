@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -29,20 +30,26 @@ import Receipt from "./Receipt";
 import { useEffect, useRef, useState } from "react";
 
 // ===========================
-// PAYMENT LINE (shared with parent)
+// PAYMENT TYPES
 // ===========================
-export type PaymentMethodType = "CASH" | "GCASH" | "MAYA";
+
+export type PaymentMethodType =
+    | "CASH"
+    | "GCASH"
+    | "MAYA"
+    | "BANK";
 
 export interface PaymentLine {
     method: PaymentMethodType;
-    amount: string; // string para sa input
-    proof: File | null; // required kung GCASH / MAYA
+    amount: string;
+    proof: File | null;
 }
 
 const METHOD_LABELS: Record<string, string> = {
     CASH: "Cash",
     GCASH: "GCash",
     MAYA: "Maya",
+    BANK: "Bank Transfer",
     SPLIT: "Split",
 };
 
@@ -72,10 +79,11 @@ interface TransactionPanelProps {
         name: string;
         membership_discounts: Record<string, number>;
     } | null;
+
     promotionDiscount: number;
 
     // PAYMENT
-    paymentMethod: string; // CASH | GCASH | MAYA | SPLIT
+    paymentMethod: string;
     paymentLines: PaymentLine[];
     totalPaid: number;
     remaining: number;
@@ -84,11 +92,16 @@ interface TransactionPanelProps {
     paymentError: string;
     saleLoading: boolean;
     saleError: string;
+
     onPaymentMethodChange: (method: string) => void;
-    onUpdateLine: (index: number, patch: Partial<PaymentLine>) => void;
+    onUpdateLine: (
+        index: number,
+        patch: Partial<PaymentLine>
+    ) => void;
     onAddLine: () => void;
     onRemoveLine: (index: number) => void;
     onCompleteSale: () => void;
+
     receiptData: any;
     onOpenVoid: () => void;
 }
@@ -125,9 +138,13 @@ export default function TransactionPanel({
     receiptData,
     onOpenVoid,
 }: TransactionPanelProps) {
+
     const categories = Category();
 
-    // PROOF MODAL STATE
+    // ===========================
+    // PAYMENT PROOF MODAL STATE
+    // ===========================
+
     const [showPaymentModal, setShowPaymentModal] = useState(false);
     const [proofLineIndex, setProofLineIndex] = useState<number | null>(null);
     const [paymentPreview, setPaymentPreview] = useState<string | null>(null);
@@ -140,14 +157,19 @@ export default function TransactionPanel({
     const previewRef = useRef<string | null>(null);
 
     const isSplit = paymentMethod === "SPLIT";
+
     const proofLine =
-        proofLineIndex !== null ? paymentLines[proofLineIndex] : undefined;
+        proofLineIndex !== null
+            ? paymentLines[proofLineIndex]
+            : undefined;
 
     // ===========================
     // CAMERA HELPERS
     // ===========================
+
     const stopCamera = () => {
         streamRef.current?.getTracks().forEach((track) => track.stop());
+
         streamRef.current = null;
         setCameraReady(false);
     };
@@ -156,6 +178,7 @@ export default function TransactionPanel({
         if (previewRef.current) {
             URL.revokeObjectURL(previewRef.current);
         }
+
         previewRef.current = url;
         setPaymentPreview(url);
     };
@@ -164,8 +187,19 @@ export default function TransactionPanel({
         try {
             setCameraError("");
 
+            if (!navigator.mediaDevices?.getUserMedia) {
+                setCameraError(
+                    "Camera is not supported. Please use HTTPS or a supported browser."
+                );
+                return;
+            }
+
+            stopCamera();
+
             const stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: "environment" },
+                video: {
+                    facingMode: "environment",
+                },
                 audio: false,
             });
 
@@ -177,7 +211,6 @@ export default function TransactionPanel({
                 await videoRef.current.play();
             }
         } catch (error) {
-            // console.error("Camera error:", error);
             setCameraError(
                 "Unable to access camera. Please allow camera permission."
             );
@@ -190,13 +223,25 @@ export default function TransactionPanel({
 
         if (!video || !canvas || proofLineIndex === null) return;
 
+        if (!video.videoWidth || !video.videoHeight) {
+            setCameraError("Camera is not ready. Please try again.");
+            return;
+        }
+
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
 
         const context = canvas.getContext("2d");
+
         if (!context) return;
 
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        context.drawImage(
+            video,
+            0,
+            0,
+            canvas.width,
+            canvas.height
+        );
 
         const lineIndex = proofLineIndex;
 
@@ -207,11 +252,17 @@ export default function TransactionPanel({
                 const file = new File(
                     [blob],
                     `payment-proof-${Date.now()}.jpg`,
-                    { type: "image/jpeg" }
+                    {
+                        type: "image/jpeg",
+                    }
                 );
 
-                onUpdateLine(lineIndex, { proof: file });
+                onUpdateLine(lineIndex, {
+                    proof: file,
+                });
+
                 setPreview(URL.createObjectURL(file));
+
                 stopCamera();
             },
             "image/jpeg",
@@ -219,12 +270,16 @@ export default function TransactionPanel({
         );
     };
 
-    // Buksan ang modal para sa isang payment line
+    // ===========================
+    // OPEN PAYMENT PROOF
+    // ===========================
+
     const openProofModal = (index: number) => {
         const line = paymentLines[index];
 
         setProofLineIndex(index);
         setCameraError("");
+
         stopCamera();
 
         if (line?.proof) {
@@ -244,16 +299,26 @@ export default function TransactionPanel({
     };
 
     // ===========================
-    // PAYMENT METHOD SELECT (top buttons)
+    // PAYMENT METHOD SELECT
     // ===========================
+
     const handlePaymentMethodSelect = (method: string) => {
         onPaymentMethodChange(method);
 
-        if (method === "GCASH" || method === "MAYA") {
-            // single e-wallet: line 0 agad ang kukunan ng proof
+        if (
+            method === "GCASH" ||
+            method === "MAYA" ||
+            method === "BANK"
+        ) {
+            // Automatically set payment amount to transaction total
+            onUpdateLine(0, {
+                amount: total.toFixed(2),
+            });
+
             setProofLineIndex(0);
             setPreview(null);
             setCameraError("");
+
             stopCamera();
             setShowPaymentModal(true);
         } else {
@@ -261,10 +326,14 @@ export default function TransactionPanel({
         }
     };
 
-    // Cleanup pag nag-unmount
+    // ===========================
+    // CLEANUP
+    // ===========================
+
     useEffect(() => {
         return () => {
             streamRef.current?.getTracks().forEach((track) => track.stop());
+
             if (previewRef.current) {
                 URL.revokeObjectURL(previewRef.current);
             }
@@ -274,6 +343,7 @@ export default function TransactionPanel({
     // ===========================
     // ADDON ICONS
     // ===========================
+
     const iconMap = {
         FaPumpSoap,
         FaPills,
@@ -295,7 +365,11 @@ export default function TransactionPanel({
 
     return (
         <aside className={styles.transaction}>
-            {/* HEADER */}
+
+            {/* ===========================
+                HEADER
+            =========================== */}
+
             <div className={styles.transactionHeader}>
                 <div>
                     <FaCartShopping />
@@ -305,7 +379,10 @@ export default function TransactionPanel({
                 <span>POS-20250516-001</span>
             </div>
 
-            {/* CUSTOMER */}
+            {/* ===========================
+                CUSTOMER
+            =========================== */}
+
             <div className={styles.transactionSection}>
                 <div className={styles.transactionTitle}>
                     <FaUser />
@@ -339,7 +416,10 @@ export default function TransactionPanel({
                 </div>
             </div>
 
-            {/* ITEMS */}
+            {/* ===========================
+                ITEMS
+            =========================== */}
+
             <div className={styles.transactionSection}>
                 <div className={styles.itemsTitle}>
                     <strong>
@@ -351,7 +431,6 @@ export default function TransactionPanel({
                     <p>No items added yet.</p>
                 ) : (
                     <>
-                        {/* MEMBERSHIP */}
                         {selectedPlan && (
                             <div className={styles.item}>
                                 <div className={styles.itemIcon}>
@@ -371,7 +450,8 @@ export default function TransactionPanel({
                                 </div>
 
                                 <strong>
-                                    ₱{Number(selectedPlan.price).toLocaleString()}
+                                    ₱
+                                    {Number(selectedPlan.price).toLocaleString()}
                                 </strong>
 
                                 <button
@@ -384,7 +464,6 @@ export default function TransactionPanel({
                             </div>
                         )}
 
-                        {/* ADD-ONS */}
                         {selectedAddOns.map((addon) => (
                             <div className={styles.item} key={addon.id}>
                                 <div className={styles.itemIcon}>
@@ -420,7 +499,10 @@ export default function TransactionPanel({
                 )}
             </div>
 
-            {/* PROMOTION */}
+            {/* ===========================
+                PROMOTION
+            =========================== */}
+
             {appliedPromotion && promotionDiscount > 0 && (
                 <div
                     style={{
@@ -450,7 +532,10 @@ export default function TransactionPanel({
                 </div>
             )}
 
-            {/* VOUCHER */}
+            {/* ===========================
+                VOUCHER
+            =========================== */}
+
             <div className={styles.transactionSection}>
                 {!appliedVoucher ? (
                     <button
@@ -469,7 +554,8 @@ export default function TransactionPanel({
                                 selectedMember && selectedPlan
                                     ? "pointer"
                                     : "not-allowed",
-                            opacity: selectedMember && selectedPlan ? 1 : 0.5,
+                            opacity:
+                                selectedMember && selectedPlan ? 1 : 0.5,
                         }}
                     >
                         <FaTicket className="me-2" />
@@ -521,7 +607,10 @@ export default function TransactionPanel({
                 )}
             </div>
 
-            {/* TOTALS */}
+            {/* ===========================
+                TOTALS
+            =========================== */}
+
             <div className={styles.totals}>
                 <div>
                     <span>Subtotal</span>
@@ -541,7 +630,10 @@ export default function TransactionPanel({
                 </div>
             </div>
 
-            {/* PAYMENT METHOD */}
+            {/* ===========================
+                PAYMENT METHOD
+            =========================== */}
+
             <div className={styles.payment}>
                 <div className={styles.paymentHeading}>
                     <h3>Payment Method</h3>
@@ -549,10 +641,36 @@ export default function TransactionPanel({
 
                 <div className={styles.paymentMethods}>
                     {[
-                        { value: "CASH", label: "Cash", logo: "CASH", className: styles.cashLogo },
-                        { value: "GCASH", label: "GCash", logo: "G", className: styles.gcashLogo },
-                        { value: "MAYA", label: "Maya", logo: "M", className: styles.mayaLogo },
-                        { value: "SPLIT", label: "Split", logo: "SPLIT", className: styles.splitLogo },
+                        {
+                            value: "CASH",
+                            label: "Cash",
+                            logo: "CASH",
+                            className: styles.cashLogo,
+                        },
+                        {
+                            value: "GCASH",
+                            label: "GCash",
+                            logo: "G",
+                            className: styles.gcashLogo,
+                        },
+                        {
+                            value: "MAYA",
+                            label: "Maya",
+                            logo: "M",
+                            className: styles.mayaLogo,
+                        },
+                        {
+                            value: "BANK",
+                            label: "Bank Transfer",
+                            logo: "BANK",
+                            className: styles.bankLogo,
+                        },
+                        {
+                            value: "SPLIT",
+                            label: "Split",
+                            logo: "SPLIT",
+                            className: styles.splitLogo,
+                        },
                     ].map((method) => (
                         <button
                             key={method.value}
@@ -562,13 +680,16 @@ export default function TransactionPanel({
                                     ? styles.paymentActive
                                     : ""
                             }`}
-                            onClick={() => handlePaymentMethodSelect(method.value)}
+                            onClick={() =>
+                                handlePaymentMethodSelect(method.value)
+                            }
                         >
                             <span
                                 className={`${styles.paymentLogo} ${method.className}`}
                             >
                                 {method.logo}
                             </span>
+
                             <span className={styles.paymentLabel}>
                                 {method.label}
                             </span>
@@ -577,7 +698,10 @@ export default function TransactionPanel({
                 </div>
             </div>
 
-            {/* AMOUNT — SINGLE MODE */}
+            {/* ===========================
+                AMOUNT - SINGLE MODE
+            =========================== */}
+
             {!isSplit && paymentLines[0] && (
                 <div className={styles.amountRow}>
                     <div>
@@ -592,10 +716,13 @@ export default function TransactionPanel({
                                 step="0.01"
                                 placeholder="0.00"
                                 value={paymentLines[0].amount}
-                                // GCash / Maya = exact amount lang, locked
-                                readOnly={paymentLines[0].method !== "CASH"}
+                                readOnly={
+                                    paymentLines[0].method !== "CASH"
+                                }
                                 onChange={(e) =>
-                                    onUpdateLine(0, { amount: e.target.value })
+                                    onUpdateLine(0, {
+                                        amount: e.target.value,
+                                    })
                                 }
                             />
                         </div>
@@ -616,7 +743,9 @@ export default function TransactionPanel({
                     <div>
                         <label>Change</label>
 
-                        <div className={`${styles.amountInput} ${styles.disabled}`}>
+                        <div
+                            className={`${styles.amountInput} ${styles.disabled}`}
+                        >
                             <span>₱</span>
                             <input value={peso(change)} readOnly />
                         </div>
@@ -624,7 +753,10 @@ export default function TransactionPanel({
                 </div>
             )}
 
-            {/* AMOUNT — SPLIT MODE */}
+            {/* ===========================
+                AMOUNT - SPLIT MODE
+            =========================== */}
+
             {isSplit && (
                 <div className={styles.transactionSection}>
                     {paymentLines.map((line, i) => {
@@ -639,31 +771,38 @@ export default function TransactionPanel({
                             >
                                 <select
                                     className="form-select form-select-sm"
-                                    style={{ width: "110px" }}
+                                    style={{ width: "125px" }}
                                     value={line.method}
                                     onChange={(e) =>
                                         onUpdateLine(i, {
-                                            method: e.target
-                                                .value as PaymentMethodType,
+                                            method: e.target.value as PaymentMethodType,
                                             proof: null,
                                         })
                                     }
                                 >
-                                    {(["CASH", "GCASH", "MAYA"] as const).map(
-                                        (m) => (
-                                            <option
-                                                key={m}
-                                                value={m}
-                                                disabled={usedByOthers.includes(m)}
-                                            >
-                                                {METHOD_LABELS[m]}
-                                            </option>
-                                        )
-                                    )}
+                                    {(
+                                        [
+                                            "CASH",
+                                            "GCASH",
+                                            "MAYA",
+                                            "BANK",
+                                        ] as const
+                                    ).map((m) => (
+                                        <option
+                                            key={m}
+                                            value={m}
+                                            disabled={usedByOthers.includes(m)}
+                                        >
+                                            {METHOD_LABELS[m]}
+                                        </option>
+                                    ))}
                                 </select>
 
                                 <div className="input-group input-group-sm">
-                                    <span className="input-group-text">₱</span>
+                                    <span className="input-group-text">
+                                        ₱
+                                    </span>
+
                                     <input
                                         type="number"
                                         className="form-control"
@@ -713,7 +852,8 @@ export default function TransactionPanel({
                             className="btn btn-sm btn-light w-100 mb-3"
                             onClick={onAddLine}
                         >
-                            <FaPlus className="me-1" /> Add payment
+                            <FaPlus className="me-1" />
+                            Add payment
                         </button>
                     )}
 
@@ -733,7 +873,9 @@ export default function TransactionPanel({
                         <div className="d-flex justify-content-between">
                             <span>Remaining</span>
                             <strong
-                                className={remaining > 0 ? "text-danger" : ""}
+                                className={
+                                    remaining > 0 ? "text-danger" : ""
+                                }
                             >
                                 ₱{peso(remaining)}
                             </strong>
@@ -741,7 +883,11 @@ export default function TransactionPanel({
 
                         <div className="d-flex justify-content-between">
                             <span>Change</span>
-                            <strong className={change > 0 ? "text-success" : ""}>
+                            <strong
+                                className={
+                                    change > 0 ? "text-success" : ""
+                                }
+                            >
                                 ₱{peso(change)}
                             </strong>
                         </div>
@@ -749,14 +895,25 @@ export default function TransactionPanel({
                 </div>
             )}
 
-            {/* ERRORS */}
+            {/* ===========================
+                ERRORS
+            =========================== */}
+
             {paymentError && (
-                <div className="text-danger small mt-2">{paymentError}</div>
+                <div className="text-danger small mt-2">
+                    {paymentError}
+                </div>
             )}
 
             {saleError && (
-                <div className="alert alert-danger mt-2">{saleError}</div>
+                <div className="alert alert-danger mt-2">
+                    {saleError}
+                </div>
             )}
+
+            {/* ===========================
+                COMPLETE SALE
+            =========================== */}
 
             <button
                 type="button"
@@ -777,6 +934,10 @@ export default function TransactionPanel({
                 )}
             </button>
 
+            {/* ===========================
+                VOID TRANSACTION
+            =========================== */}
+
             <button
                 type="button"
                 className="btn btn-outline-danger w-100 mt-2"
@@ -786,6 +947,10 @@ export default function TransactionPanel({
                 <FaBan className="me-2" />
                 Void Transaction
             </button>
+
+            {/* ===========================
+                RECEIPT
+            =========================== */}
 
             {receiptData && (
                 <Receipt
@@ -806,20 +971,28 @@ export default function TransactionPanel({
                 />
             )}
 
-            {/* PAYMENT PROOF MODAL */}
+            {/* ===========================
+                PAYMENT PROOF MODAL
+            =========================== */}
+
             {showPaymentModal && proofLine && (
                 <div className={styles.paymentModalOverlay}>
                     <div className={styles.paymentModal}>
                         <div className={styles.paymentModalHeader}>
                             <div>
                                 <h3>
-                                    {METHOD_LABELS[proofLine.method]} Payment
-                                    Proof
+                                    {METHOD_LABELS[proofLine.method]} Payment Proof
                                 </h3>
-                                <p>Capture the payment confirmation or receipt.</p>
+
+                                <p>
+                                    Capture the payment confirmation or receipt.
+                                </p>
                             </div>
 
-                            <button type="button" onClick={closePaymentModal}>
+                            <button
+                                type="button"
+                                onClick={closePaymentModal}
+                            >
                                 <FaTimes />
                             </button>
                         </div>
@@ -831,11 +1004,18 @@ export default function TransactionPanel({
                                     alt="Payment proof preview"
                                 />
                             ) : (
-                                <video ref={videoRef} autoPlay playsInline />
+                                <video
+                                    ref={videoRef}
+                                    autoPlay
+                                    playsInline
+                                />
                             )}
                         </div>
 
-                        <canvas ref={canvasRef} style={{ display: "none" }} />
+                        <canvas
+                            ref={canvasRef}
+                            style={{ display: "none" }}
+                        />
 
                         {cameraError && (
                             <div className="alert alert-danger mt-2">
@@ -858,9 +1038,7 @@ export default function TransactionPanel({
                                         type="button"
                                         className={styles.captureBtn}
                                         onClick={capturePaymentPhoto}
-                                        disabled={
-                                            !streamRef.current && !cameraReady
-                                        }
+                                        disabled={!cameraReady}
                                     >
                                         Capture Photo
                                     </button>
@@ -872,10 +1050,14 @@ export default function TransactionPanel({
                                         className={styles.retakeBtn}
                                         onClick={() => {
                                             if (proofLineIndex !== null) {
-                                                onUpdateLine(proofLineIndex, {
-                                                    proof: null,
-                                                });
+                                                onUpdateLine(
+                                                    proofLineIndex,
+                                                    {
+                                                        proof: null,
+                                                    }
+                                                );
                                             }
+
                                             setPreview(null);
                                             openPaymentCamera();
                                         }}
@@ -888,7 +1070,8 @@ export default function TransactionPanel({
                                         className={styles.confirmPhotoBtn}
                                         onClick={closePaymentModal}
                                     >
-                                        <FaCheck /> Use This Photo
+                                        <FaCheck />
+                                        Use This Photo
                                     </button>
                                 </>
                             )}

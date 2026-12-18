@@ -47,7 +47,12 @@ import { showConfirmSwal } from "../../../../components/CustomSwal";
 const toCents = (value: string | number) =>
   Math.round((Number(value) || 0) * 100);
 
-const ALL_METHODS: PaymentLine["method"][] = ["CASH", "GCASH", "MAYA"];
+const ALL_METHODS: PaymentLine["method"][] = [
+    "CASH",
+    "GCASH",
+    "MAYA",
+    "BANK",
+];
 
 const emptyLine = (method: PaymentLine["method"]): PaymentLine => ({
   method,

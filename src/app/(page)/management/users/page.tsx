@@ -81,19 +81,19 @@ export default function UsersPage() {
             return false;
         }
 
-        if (!form.gender) {
-            setToastText("Gender is required.")
-            setToastStatus("error")
-            setShowToast(true)
-            return false;
-        }
+        // if (!form.gender) {
+        //     setToastText("Gender is required.")
+        //     setToastStatus("error")
+        //     setShowToast(true)
+        //     return false;
+        // }
 
-        if (!form.date_of_birth) {
-            setToastText("Date of birth is required.")
-            setToastStatus("error")
-            setShowToast(true)
-            return false;
-        }
+        // if (!form.date_of_birth) {
+        //     setToastText("Date of birth is required.")
+        //     setToastStatus("error")
+        //     setShowToast(true)
+        //     return false;
+        // }
 
         return true;
     };
@@ -145,9 +145,7 @@ export default function UsersPage() {
         if (
             !form.email.trim() ||
             !form.first_name.trim() ||
-            !form.last_name.trim() ||
-            !form.gender ||
-            !form.date_of_birth
+            !form.last_name.trim() 
         ) {
             alert("Please fill in all required fields.");
             return;
@@ -564,20 +562,6 @@ export default function UsersPage() {
                             </div>
 
                             <div className="col-md-6">
-                                <label>Date of Birth:</label>
-                                <input type="date" 
-                                    className="form-control txtStandard"
-                                    name="date_of_birth"
-                                    value={form.date_of_birth}
-                                    onChange={handleInputChange}
-                                    required
-                                />
-                            </div>
-                        </div>
-
-
-                        <div className="row mt-2">
-                            <div className="col-md-6">
                                 <label>Status:</label>
                                 <select
                                     name="is_active"
@@ -590,6 +574,35 @@ export default function UsersPage() {
                                     <option value="true">Active</option>
                                     <option value="false">Inactive</option>
                                 </select>
+                            </div>
+
+                            {/* <div className="col-md-6">
+                                <label>Date of Birth:</label>
+                                <input type="date" 
+                                    className="form-control txtStandard"
+                                    name="date_of_birth"
+                                    value={form.date_of_birth}
+                                    onChange={handleInputChange}
+                                    required
+                                />
+                            </div> */}
+                        </div>
+
+
+                       
+
+                        <div className="row mt-3">
+                            <div className="col">
+                                <span>
+                                    <i>Note:</i>{" "}
+                                    <small>
+                                        The default password for newly created
+                                        user accounts and password resets is
+                                        "ljgym@123". Users are encouraged to
+                                        change their password upon their first
+                                        login for security purposes.
+                                    </small>
+                                </span>
                             </div>
                         </div>
                     </>

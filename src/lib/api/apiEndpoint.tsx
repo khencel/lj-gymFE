@@ -45,19 +45,20 @@ const buildRequest = (data: unknown) => {
 // HANDLE API ERROR
 // ========================================
 
-export const handleApiError = async (response: Response, fallback: string) => {
-    let data: unknown = null;
+const handleApiError = async (
+    response: Response,
+    defaultMessage: string
+): Promise<never> => {
 
-    try {
-        data = await response.json();
-    } catch {
-        // walang JSON body
-    }
+    const error = await response.json().catch(() => null);
 
-    throw Object.assign(new Error(fallback), {
-        status: response.status,
-        data,
-    });
+    // console.error("API Error:", error);
+
+    throw new Error(
+        error?.detail ||
+        error?.message ||
+        defaultMessage
+    );
 };
 
 
