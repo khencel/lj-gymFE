@@ -1,0 +1,155 @@
+.printButton {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #198754;
+    border-radius: 8px;
+    background: #fff;
+    color: #198754;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.printButton:hover {
+    background: #f0fff5;
+}
+
+/* RECEIPT DESIGN */
+
+.receiptPrintArea {
+    display: none;
+}
+
+.receipt {
+    width: 80mm;
+    padding: 8mm;
+    margin: auto;
+    background: white;
+    color: #222;
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.header h2 {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 4px;
+}
+
+.header p {
+    margin: 2px 0;
+    font-size: 11px;
+}
+
+.divider {
+    border-top: 1px dashed #777;
+    margin: 12px 0;
+}
+
+.details > div,
+.totals > div,
+.payment > div,
+.discountInfo {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 7px;
+}
+
+.details span,
+.totals span,
+.payment span {
+    color: #555;
+}
+
+.details strong,
+.totals strong,
+.payment strong {
+    text-align: right;
+}
+
+.sectionTitle {
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 12px;
+}
+
+.item {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.item div {
+    display: flex;
+    flex-direction: column;
+}
+
+.item small {
+    color: #666;
+    margin-top: 3px;
+}
+
+.discountInfo {
+    color: #198754;
+    margin-bottom: 12px;
+}
+
+.grandTotal {
+    font-size: 16px;
+    font-weight: 800;
+    border-top: 1px solid #222;
+    padding-top: 10px;
+    margin-top: 10px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 25px;
+}
+
+.footer strong {
+    font-size: 16px;
+}
+
+.footer p {
+    margin: 4px 0;
+    font-size: 11px;
+}
+
+.receiptPrintArea {
+    display: none;
+}
+.receiptPrintArea {
+    display: none;
+}
+
+@media print {
+    @page {
+        size: 80mm auto;
+        margin: 0;
+    }
+
+    html,
+    body {
+        width: 80mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    .receipt {
+        display: block !important;
+        width: 72mm !important;
+        padding: 4mm !important;
+        margin: 0 auto !important;
+        color: #000 !important;
+        background: #fff !important;
+        font-size: 11px !important;
+        box-sizing: border-box !important;
+    }
+}

@@ -1,0 +1,406 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Montserrat:wght@400;500;600;700&display=swap');
+
+
+:root {
+  --green: #0a2415;
+  --green-2: #102f1d;
+  --gold: #e6c15c;
+  --gold-dark: #b58c2e;
+  --cream: #f7f4ec;
+  --text: #18231c;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--cream); color: var(--text); font-family: 'Montserrat', sans-serif; }
+
+
+
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.feng-navbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+
+  padding: 22px 0;
+
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.65),
+    rgba(0, 0, 0, 0)
+  );
+}
+
+
+/* =========================================
+   BRAND
+========================================= */
+
+.feng-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  color: #e7c35d;
+  text-decoration: none;
+
+  flex-shrink: 0;
+}
+
+
+/* LOGO CIRCLE */
+
+.feng-logo {
+  width: 52px;
+  height: 52px;
+
+  border: 2px solid #e7c35d;
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #e7c35d;
+
+  position: relative;
+}
+
+.feng-logo::before {
+  content: "";
+
+  position: absolute;
+
+  width: 38px;
+  height: 38px;
+
+  border: 1px solid rgba(231, 195, 93, 0.6);
+
+  transform: rotate(45deg);
+}
+
+.feng-logo span {
+  font-size: 22px;
+  z-index: 1;
+}
+
+
+/* BRAND TEXT */
+
+.feng-brand-text {
+  line-height: 1;
+}
+
+.feng-title {
+  font-family: "Cormorant Garamond", serif;
+
+  font-size: 30px;
+  font-weight: 600;
+
+  letter-spacing: 1px;
+
+  color: #f0d071;
+}
+
+.feng-tagline {
+  margin-top: 4px;
+
+  font-family: "Montserrat", sans-serif;
+
+  font-size: 8px;
+  font-weight: 500;
+
+  letter-spacing: 1.6px;
+
+  color: rgba(255, 255, 255, 0.85);
+}
+
+
+/* =========================================
+   NAV MENU
+========================================= */
+
+.feng-navbar .navbar-nav {
+  gap: 32px;
+}
+
+.feng-nav-link {
+  position: relative;
+
+  display: inline-block;
+
+  padding: 10px 0 !important;
+
+  color: #ffffff !important;
+
+  font-family: "Montserrat", sans-serif;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  letter-spacing: 0.5px;
+
+  text-decoration: none;
+
+  transition: color 0.25s ease;
+}
+
+
+/* HOVER */
+
+.feng-nav-link:hover {
+  color: #e7c35d !important;
+}
+
+
+/* ACTIVE */
+
+.feng-nav-link.active {
+  color: #e7c35d !important;
+}
+
+
+/* ACTIVE UNDERLINE */
+
+.feng-nav-link.active::after {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  right: 0;
+
+  bottom: 1px;
+
+  width: 30px;
+
+  height: 2px;
+
+  margin: auto;
+
+  background: #e7c35d;
+}
+
+
+/* =========================================
+   CONSULTATION BUTTON
+========================================= */
+
+.feng-consultation-btn {
+  display: inline-flex;
+
+  align-items: center;
+  justify-content: center;
+
+  min-height: 46px;
+
+  padding: 0 25px;
+
+  border: 1px solid #caa942;
+
+  color: #e7c35d;
+
+  font-family: "Montserrat", sans-serif;
+
+  font-size: 11px;
+  font-weight: 500;
+
+  letter-spacing: 0.7px;
+
+  text-decoration: none;
+
+  transition: all 0.3s ease;
+}
+
+
+/* BUTTON HOVER */
+
+.feng-consultation-btn:hover {
+  background: #e7c35d;
+
+  color: #102016;
+
+  border-color: #e7c35d;
+}
+
+
+/* =========================================
+   MOBILE TOGGLE
+========================================= */
+
+.feng-toggler {
+  border: 1px solid rgba(231, 195, 93, 0.7) !important;
+
+  border-radius: 0 !important;
+
+  padding: 7px 9px !important;
+}
+
+.feng-toggler:focus {
+  box-shadow: none !important;
+}
+
+.feng-toggler .navbar-toggler-icon {
+  filter: brightness(0) invert(1);
+}
+
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 1199px) {
+
+  .feng-navbar .navbar-nav {
+    gap: 20px;
+  }
+
+  .feng-title {
+    font-size: 27px;
+  }
+
+  .feng-nav-link {
+    font-size: 11px;
+  }
+
+  .feng-consultation-btn {
+    padding: 0 18px;
+    font-size: 10px;
+  }
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 991px) {
+
+  .feng-navbar {
+    padding: 15px 0;
+  }
+
+  .feng-title {
+    font-size: 25px;
+  }
+
+  .feng-logo {
+    width: 46px;
+    height: 46px;
+  }
+
+  .feng-logo::before {
+    width: 33px;
+    height: 33px;
+  }
+
+  .feng-tagline {
+    font-size: 7px;
+  }
+
+  .feng-navbar .navbar-collapse {
+    margin-top: 15px;
+
+    padding: 20px;
+
+    background: rgba(5, 18, 10, 0.96);
+
+    border: 1px solid rgba(231, 195, 93, 0.2);
+  }
+
+  .feng-navbar .navbar-nav {
+    gap: 5px;
+  }
+
+  .feng-nav-link {
+    display: block;
+
+    padding: 12px 5px !important;
+
+    font-size: 13px;
+  }
+
+  .feng-nav-link.active::after {
+    left: 5px;
+    right: auto;
+    width: 35px;
+  }
+
+  .feng-consultation-btn {
+    width: 100%;
+
+    margin-top: 12px;
+
+    min-height: 48px;
+
+    font-size: 11px;
+  }
+}
+
+
+/* =========================================
+   HOME HERO
+========================================= */
+
+.home-hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  background:
+    linear-gradient(
+      rgba(5, 18, 10, 0.109),
+      rgba(5, 18, 10, 0.297)
+    ),
+    url("/luxury-modern-living-room-with-comfortable-sofa-generated-by-ai.jpg") center center / cover no-repeat;
+}
+
+.home-hero-content {
+  max-width: 650px;
+
+  padding-top: 80px;
+
+  color: #fff;
+}
+
+.home-hero-content h1 {
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(40px, 7vw, 70px);
+  font-weight: 600;
+}
+
+.home-hero-content p {
+  max-width: 550px;
+
+  font-size: 16px;
+  line-height: 1.8;
+
+  color: rgba(255, 255, 255, 0.9);
+
+  margin-bottom: 30px;
+}
+
+
+/* =========================================
+   OTHER SECTIONS
+========================================= */
+
+.home-section {
+  padding: 100px 0;
+
+  background: var(--cream);
+}
+
+.home-section h2 {
+  font-family: "Cormorant Garamond", serif;
+
+  font-size: 48px;
+
+  color: var(--green);
+}
