@@ -210,7 +210,7 @@ export default function DashboardPage() {
 
                                 <div>
                                     <p className="text-muted mb-2">
-                                        Today's Check-ins
+                                        Test
                                     </p>
 
                                     <h2 className="fw-bold mb-2">

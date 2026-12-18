@@ -63,7 +63,8 @@
 .details span,
 .totals span,
 .payment span {
-    color: #555;
+    color: black;
+    font-weight: 600;
 }
 
 .details strong,
