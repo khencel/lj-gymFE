@@ -20,6 +20,7 @@ import { AddOns } from "../../../../types/addons";
 import { Category } from "@/constants/data";
 import { createRecord } from "@/lib/api/apiEndpoint";
 import { Transaction } from "../../../../types/transaction";
+import Swal from "sweetalert2";
 
 
 import VoidModal from "./VoidModal";
@@ -761,6 +762,46 @@ export default function POSPage() {
 
             // SAVE COMPLETED SALE
             setCompletedSale(response);
+
+            // SUCCESS POPUP
+            await Swal.fire({
+                icon: "success",
+                title: "Transaction Successful!",
+                html: `
+                    <div style="text-align:center;">
+                        <p style="margin-bottom:8px;color:#666;">
+                            Transaction has been completed successfully.
+                        </p>
+
+                        <div style="
+                            background:#f0fff5;
+                            padding:15px;
+                            border-radius:10px;
+                            margin-top:15px;
+                        ">
+                            <small style="color:#666;">Transaction Number</small>
+                            <h3 style="
+                                color:#198754;
+                                font-weight:700;
+                                margin:5px 0 12px;
+                            ">
+                                ${response.transaction_no}
+                            </h3>
+
+                            <small style="color:#666;">Total Amount</small>
+                            <h2 style="font-weight:700;margin:5px 0;">
+                                ₱${total.toLocaleString("en-PH", {
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2,
+                                })}
+                            </h2>
+                        </div>
+                    </div>
+                `,
+                confirmButtonText: "Done",
+                confirmButtonColor: "#198754",
+                allowOutsideClick: false,
+            });
 
             // CLEAR POS AFTER SUCCESSFUL SALE
             setSelectedMember(null);

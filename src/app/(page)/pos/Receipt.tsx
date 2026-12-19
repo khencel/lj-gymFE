@@ -188,10 +188,10 @@ export default function Receipt({
 
                     {/* HEADER */}
                     <div className={styles.header}>
-                        <h2>YOUR GYM NAME</h2>
-                        <p>Gym Fitness Center</p>
+                        <h2>LJ Fitness Gym</h2>
+                        {/* <p>Gym Fitness Center</p> */}
                         <p>Contact: 09XX XXX XXXX</p>
-                        <p>General Trias, Cavite</p>
+                        <p>Siran Rossete Subdivision, Purok 2, Guagua, Pampanga, Philippines</p>
                     </div>
 
                     <div className={styles.divider} />
