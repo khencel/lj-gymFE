@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import {login} from "@/services/auth.service";
-import styles from "@/app/(auth)/login/login.module.css"
+import styles from "../../(main)/login.module.css";
 import { CiLock } from "react-icons/ci";
 import { FaUser } from "react-icons/fa";
 import Link from "next/link";

@@ -14,15 +14,41 @@ import { MdPeople } from "react-icons/md";
 import { BsPersonCheck, BsBoxArrowInRight, BsCashStack } from "react-icons/bs";
 import { getDataByIdNoPagination } from "@/lib/api/apiEndpoint";
 import { DashboardData } from "../../../../types/Dashboard";
+import RecentTransactionPage from "./RecentTransaction";
 
-
+interface ActiveMember {
+    member_id: number;
+    member_membership_id: number;
+    first_name: string;
+    last_name: string;
+    email: string;
+    contact_number: string;
+    profile_picture: string | null;
+    membership: string;
+    start_date: string;
+    end_date: string;
+    days_left: number;
+}
 
 export default function DashboardPage() {
     const [dashboard, setDashboard] = useState<DashboardData>({
         member: 0,
         active_member: 0,
         todays_revenue: 0,
-        expiring_soon: []
+
+        expiring_soon: [],
+        expiring_soon_count: 0,
+
+        get_revenue_data: {
+            week: [],
+            month: [],
+            year: []
+        },
+
+        new_members: 0,
+        new_members_last_month: 0,
+
+        transaction: []
     });
 
     const [revenueData, setRevenueData] = useState<
@@ -38,6 +64,60 @@ export default function DashboardPage() {
     const [activeChart, setActiveChart] = useState<
         "revenue" | "members"
     >("revenue");
+
+    // ===== ACTIVE MEMBERS MODAL =====
+    const [showActive, setShowActive] = useState(false);
+    const [activeList, setActiveList] = useState<ActiveMember[]>([]);
+    const [activeLoading, setActiveLoading] = useState(false);
+    const [activePage, setActivePage] = useState(1);
+    const ACTIVE_PAGE_SIZE = 10;
+
+    const openActiveMembers = async () => {
+        setShowActive(true);
+        setActivePage(1);
+        setActiveLoading(true);
+        try {
+            const res = await getDataByIdNoPagination<ActiveMember[]>(
+                "get-active-members"
+            );
+            setActiveList(res);
+        } catch (err) {
+            console.error(err);
+            setActiveList([]);
+        } finally {
+            setActiveLoading(false);
+        }
+    };
+
+    const formatDate = (d: string) =>
+        new Date(d + "T00:00:00").toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+        });
+
+    // ===== ACTIVE MEMBERS PAGINATION =====
+    const activeTotalPages = Math.max(
+        1,
+        Math.ceil(activeList.length / ACTIVE_PAGE_SIZE)
+    );
+    const activeStart = (activePage - 1) * ACTIVE_PAGE_SIZE;
+    const pagedActive = activeList.slice(
+        activeStart,
+        activeStart + ACTIVE_PAGE_SIZE
+    );
+    const activeFrom = activeList.length === 0 ? 0 : activeStart + 1;
+    const activeTo = Math.min(activeStart + ACTIVE_PAGE_SIZE, activeList.length);
+
+    // Close modal gamit ang Escape key
+    useEffect(() => {
+        if (!showActive) return;
+        const onKey = (e: KeyboardEvent) => {
+            if (e.key === "Escape") setShowActive(false);
+        };
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, [showActive]);
 
     const chartData = revenueData[chartPeriod];
 
@@ -55,40 +135,22 @@ export default function DashboardPage() {
     const percentOf = (value: number) =>
         totalMembers > 0 ? Math.round((value / totalMembers) * 100) : 0;
 
-    const recentTransactions = [
-        {
-            id: "#PAY-001",
-            member: "Juan Dela Cruz",
-            plan: "Monthly Membership",
-            method: "GCash",
-            amount: "₱1,500.00",
-            status: "Paid",
-        },
-        {
-            id: "#PAY-002",
-            member: "Maria Santos",
-            plan: "Quarterly Membership",
-            method: "Cash",
-            amount: "₱4,000.00",
-            status: "Paid",
-        },
-        {
-            id: "#PAY-003",
-            member: "Carlo Reyes",
-            plan: "Monthly Membership",
-            method: "Maya",
-            amount: "₱1,500.00",
-            status: "Pending",
-        },
-        {
-            id: "#PAY-004",
-            member: "Angela Cruz",
-            plan: "Annual Membership",
-            method: "Bank Transfer",
-            amount: "₱15,000.00",
-            status: "Paid",
-        },
-    ];
+    // ===== NEW MEMBERS (this month vs last month) =====
+    const newMembersUp =
+        dashboard.new_members >= dashboard.new_members_last_month;
+
+    const newMembersLabel =
+        dashboard.new_members_last_month === 0
+            ? "New this month"
+            : `${Math.abs(
+                  Math.round(
+                      ((dashboard.new_members - dashboard.new_members_last_month) /
+                          dashboard.new_members_last_month) *
+                          100
+                  )
+              )}% vs last month`;
+
+    
 
     const getDashboardData = async () => {
         const res = await getDataByIdNoPagination<DashboardData>(
@@ -173,8 +235,14 @@ export default function DashboardPage() {
                 </div>
 
 
+                {/* ===== ACTIVE MEMBERSHIPS (CLICKABLE) ===== */}
                 <div className="col-12 col-sm-6 col-xl-3">
-                    <div className="card dashboard-stat-card border-0 shadow-sm h-100">
+                    <div
+                        className="card dashboard-stat-card border-0 shadow-sm h-100"
+                        role="button"
+                        style={{ cursor: "pointer" }}
+                        onClick={openActiveMembers}
+                    >
                         <div className="card-body p-4">
                             <div className="d-flex justify-content-between">
 
@@ -210,16 +278,16 @@ export default function DashboardPage() {
 
                                 <div>
                                     <p className="text-muted mb-2">
-                                        Test
+                                        New Members
                                     </p>
 
                                     <h2 className="fw-bold mb-2">
-                                        146
+                                        {dashboard.new_members}
                                     </h2>
 
-                                    <small className="text-success">
-                                        <i className="bi bi-arrow-up me-1"></i>
-                                        18.2% from yesterday
+                                    <small className={newMembersUp ? "text-success" : "text-danger"}>
+                                        <i className={`bi ${newMembersUp ? "bi-arrow-up" : "bi-arrow-down"} me-1`}></i>
+                                        {newMembersLabel}
                                     </small>
                                 </div>
 
@@ -583,10 +651,10 @@ export default function DashboardPage() {
                             </span>
                         )}
 
-                        <button className="btn btn-sm btn-outline-primary">
+                        {/* <button className="btn btn-sm btn-outline-primary">
                             View All
                             <i className="bi bi-arrow-right ms-2"></i>
-                        </button>
+                        </button> */}
                     </div>
 
                 </div>
@@ -648,7 +716,7 @@ export default function DashboardPage() {
                                         </td>
 
                                         <td>
-                                            {new Date(member.end_date + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                                            {formatDate(member.end_date)}
                                         </td>
 
                                         <td>
@@ -700,102 +768,166 @@ export default function DashboardPage() {
             </div>
 
 
-            {/* ================= RECENT TRANSACTIONS ================= */}
-            <div className="card border-0 shadow-sm">
+            {/* ================= ACTIVE MEMBERS MODAL ================= */}
+            {showActive && (
+                <>
+                    <div className="modal-backdrop fade show"></div>
 
-                <div className="card-header bg-white border-0 p-4 d-flex justify-content-between align-items-center">
+                    <div
+                        className="modal fade show d-block"
+                        tabIndex={-1}
+                        role="dialog"
+                        onClick={() => setShowActive(false)}
+                    >
+                        <div
+                            className="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg"
+                            onClick={(e) => e.stopPropagation()}
+                        >
+                            <div className="modal-content border-0 shadow">
 
-                    <div>
-                        <h5 className="fw-bold mb-1">
-                            Recent Transactions
-                        </h5>
+                                <div className="modal-header">
+                                    <div>
+                                        <h6 className="modal-title fw-bold mb-1">
+                                            Active Members
+                                        </h6>
+                                        <small className="text-muted">
+                                            {activeLoading
+                                                ? "Loading..."
+                                                : `${activeList.length} active`}
+                                        </small>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        className="btn-close"
+                                        onClick={() => setShowActive(false)}
+                                    />
+                                </div>
 
-                        <p className="text-muted small mb-0">
-                            Latest membership payments
-                        </p>
-                    </div>
+                                <div className="modal-body p-0">
+                                    <div className="table-responsive">
+                                        <table
+                                            className="table table-hover align-middle mb-0"
+                                            style={{ fontSize: "13px" }}
+                                        >
+                                            <thead className="table-light">
+                                                <tr>
+                                                    <th className="ps-4">Member</th>
+                                                    <th>Membership Plan</th>
+                                                    <th>Expires</th>
+                                                    <th>Remaining</th>
+                                                </tr>
+                                            </thead>
 
-                    <button className="btn btn-sm btn-outline-primary">
-                        View All
-                    </button>
+                                            <tbody>
+                                                {activeLoading ? (
+                                                    <tr>
+                                                        <td colSpan={4} className="text-center py-4 text-muted">
+                                                            Loading...
+                                                        </td>
+                                                    </tr>
+                                                ) : activeList.length === 0 ? (
+                                                    <tr>
+                                                        <td colSpan={4} className="text-center py-4 text-muted">
+                                                            No active members found.
+                                                        </td>
+                                                    </tr>
+                                                ) : (
+                                                    pagedActive.map((m) => (
+                                                        <tr key={m.member_id}>
+                                                            <td className="ps-4">
+                                                                <div className="d-flex align-items-center gap-3">
+                                                                    <div className="member-avatar">
+                                                                        {m.first_name.charAt(0).toUpperCase() || "?"}
+                                                                    </div>
+                                                                    <div>
+                                                                        <div className="fw-semibold text-capitalize">
+                                                                            {m.first_name} {m.last_name}
+                                                                        </div>
+                                                                        <small className="text-muted">
+                                                                            {m.email}
+                                                                        </small>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
 
-                </div>
+                                                            <td>{m.membership}</td>
 
+                                                            <td>{formatDate(m.end_date)}</td>
 
-                <div className="table-responsive">
-                    <table className="table table-hover align-middle mb-0">
+                                                            <td>
+                                                                <span
+                                                                    className={`fw-semibold ${
+                                                                        m.days_left <= 3
+                                                                            ? "text-danger"
+                                                                            : m.days_left <= 7
+                                                                            ? "text-warning"
+                                                                            : "text-success"
+                                                                    }`}
+                                                                >
+                                                                    {m.days_left} days left
+                                                                </span>
+                                                            </td>
+                                                        </tr>
+                                                    ))
+                                                )}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
 
-                        <thead className="table-light">
-                            <tr>
-                                <th className="ps-4">
-                                    Reference
-                                </th>
-                                <th>Member</th>
-                                <th>Membership Plan</th>
-                                <th>Payment Method</th>
-                                <th>Amount</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
+                                <div className="modal-footer justify-content-between">
+                                    <small className="text-muted" style={{ fontSize: "12px" }}>
+                                        {activeList.length === 0
+                                            ? "No records"
+                                            : `Showing ${activeFrom}–${activeTo} of ${activeList.length}`}
+                                    </small>
 
-
-                        <tbody>
-                            {recentTransactions.map(
-                                (transaction) => (
-                                    <tr key={transaction.id}>
-
-                                        <td className="ps-4 fw-semibold">
-                                            {transaction.id}
-                                        </td>
-
-                                        <td>
-                                            <div className="d-flex align-items-center gap-2">
-
-                                                <div className="member-avatar">
-                                                    {transaction.member
-                                                        .charAt(0)
-                                                        .toUpperCase()}
-                                                </div>
-
-                                                {transaction.member}
-
-                                            </div>
-                                        </td>
-
-                                        <td>
-                                            {transaction.plan}
-                                        </td>
-
-                                        <td>
-                                            {transaction.method}
-                                        </td>
-
-                                        <td className="fw-semibold">
-                                            {transaction.amount}
-                                        </td>
-
-                                        <td>
-                                            <span
-                                                className={`badge ${
-                                                    transaction.status ===
-                                                    "Paid"
-                                                        ? "bg-success"
-                                                        : "bg-warning text-dark"
-                                                }`}
+                                    <div className="d-flex align-items-center gap-2">
+                                        <div className="btn-group btn-group-sm">
+                                            <button
+                                                className="btn btn-outline-secondary"
+                                                onClick={() =>
+                                                    setActivePage((p) => Math.max(1, p - 1))
+                                                }
+                                                disabled={activePage === 1 || activeLoading}
                                             >
-                                                {transaction.status}
-                                            </span>
-                                        </td>
+                                                Previous
+                                            </button>
+                                            <button className="btn btn-outline-secondary" disabled>
+                                                {activePage} / {activeTotalPages}
+                                            </button>
+                                            <button
+                                                className="btn btn-outline-secondary"
+                                                onClick={() =>
+                                                    setActivePage((p) =>
+                                                        Math.min(activeTotalPages, p + 1)
+                                                    )
+                                                }
+                                                disabled={
+                                                    activePage === activeTotalPages || activeLoading
+                                                }
+                                            >
+                                                Next
+                                            </button>
+                                        </div>
 
-                                    </tr>
-                                )
-                            )}
-                        </tbody>
+                                        <button
+                                            className="btn btn-sm btn-light border"
+                                            onClick={() => setShowActive(false)}
+                                        >
+                                            Close
+                                        </button>
+                                    </div>
+                                </div>
 
-                    </table>
-                </div>
-            </div>
+                            </div>
+                        </div>
+                    </div>
+                </>
+            )}
 
+
+            <RecentTransactionPage data={dashboard.transaction} />            
         </div>
     );
 }
