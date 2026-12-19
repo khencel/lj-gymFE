@@ -20,7 +20,7 @@ export default function LogoutButton() {
         });
 
         // Redirect to login
-        router.replace("/login");
+        router.replace("/");
     };
 
     return (
