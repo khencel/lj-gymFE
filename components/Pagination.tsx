@@ -1,33 +1,43 @@
 "use client";
 
+import styles from "./Pagination.module.css";
+
 interface PaginationProps {
     currentPage: number;
     totalPages: number;
     onPageChange: (page: number) => void;
+    variant?: "default" | "gold";
 }
 
 export default function Pagination({
     currentPage,
     totalPages,
     onPageChange,
+    variant = "default",
 }: PaginationProps) {
 
     if (totalPages <= 1) {
         return null;
     }
 
-    return (
-        <nav>
-            <ul className="pagination mb-0">
+    const pages = Array.from(
+        { length: totalPages },
+        (_, index) => index + 1
+    );
 
+    return (
+        <nav
+            className={`${styles.paginationNav} ${
+                variant === "gold" ? styles.gold : styles.default
+            }`}
+            aria-label="Pagination"
+        >
+            <ul className={styles.paginationList}>
                 {/* Previous */}
-                <li
-                    className={`page-item ${
-                        currentPage === 1 ? "disabled" : ""
-                    }`}
-                >
+                <li>
                     <button
-                        className="page-link"
+                        type="button"
+                        className={styles.pageButton}
                         onClick={() => onPageChange(currentPage - 1)}
                         disabled={currentPage === 1}
                     >
@@ -36,19 +46,17 @@ export default function Pagination({
                 </li>
 
                 {/* Page Numbers */}
-                {Array.from(
-                    { length: totalPages },
-                    (_, index) => index + 1
-                ).map((page) => (
-                    <li
-                        key={page}
-                        className={`page-item ${
-                            currentPage === page ? "active" : ""
-                        }`}
-                    >
+                {pages.map((page) => (
+                    <li key={page}>
                         <button
-                            className="page-link"
+                            type="button"
+                            className={`${styles.pageButton} ${
+                                currentPage === page ? styles.active : ""
+                            }`}
                             onClick={() => onPageChange(page)}
+                            aria-current={
+                                currentPage === page ? "page" : undefined
+                            }
                         >
                             {page}
                         </button>
@@ -56,20 +64,16 @@ export default function Pagination({
                 ))}
 
                 {/* Next */}
-                <li
-                    className={`page-item ${
-                        currentPage === totalPages ? "disabled" : ""
-                    }`}
-                >
+                <li>
                     <button
-                        className="page-link"
+                        type="button"
+                        className={styles.pageButton}
                         onClick={() => onPageChange(currentPage + 1)}
                         disabled={currentPage === totalPages}
                     >
                         Next
                     </button>
                 </li>
-
             </ul>
         </nav>
     );

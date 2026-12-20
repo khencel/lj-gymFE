@@ -1,0 +1,92 @@
+.paginationNav {
+    display: flex;
+    align-items: center;
+}
+
+.paginationList {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.pageButton {
+    min-width: 35px;
+    height: 35px;
+    padding: 0 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #e5e5e5;
+    border-radius: 7px;
+    background: #ffffff;
+    color: #555555;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.pageButton:hover:not(:disabled) {
+    background: #f5f5f5;
+    border-color: #cccccc;
+}
+
+.pageButton:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* DEFAULT THEME */
+.default .active {
+    background: #201073;
+    border-color: #201073;
+    color: #ffffff;
+}
+
+.default .active:hover {
+    background: #170b59;
+    border-color: #170b59;
+}
+
+/* GOLD THEME */
+.gold .active {
+    background: #FFBD32;
+    border-color: #FFBD32;
+    color: #242424;
+    font-weight: 750;
+    box-shadow: 0 3px 7px rgba(255, 189, 50, 0.25);
+}
+
+.gold .active:hover {
+    background: #e5a51e;
+    border-color: #e5a51e;
+}
+
+.gold .pageButton:hover:not(:disabled) {
+    background: #fff5dc;
+    border-color: #FFBD32;
+    color: #8a5c00;
+}
+
+.gold .pageButton:focus-visible {
+    outline: 3px solid rgba(255, 189, 50, 0.3);
+    outline-offset: 2px;
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+    .paginationList {
+        gap: 4px;
+    }
+
+    .pageButton {
+        min-width: 32px;
+        height: 32px;
+        padding: 0 8px;
+        font-size: 11px;
+    }
+}

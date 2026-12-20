@@ -1,409 +1,472 @@
+
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import {
     FaPencilAlt,
     FaRegTrashAlt,
     FaPlus,
-    FaCommentDollar 
+    FaIdCard,
+    FaCheckCircle,
+    FaTimesCircle,
+    FaSearch,
+    FaCrown,
+    FaUsers,
 } from "react-icons/fa";
-import Link from "next/link";
 
 import CustomModal from "../../../../../components/Modal";
 import CustomToast from "../../../../../components/Toas";
 import Pagination from "../../../../../components/Pagination";
-
-import { User } from "../../../../../types/user";
-import { createRecord, getData, updateRecord, deleteRecord } from "@/lib/api/apiEndpoint";
-import { showConfirmSwal } from "../../../../../components/CustomSwal";
-import { Membership, CreateMembershipData } from "../../../../../types/membership";
 import Loading from "../../../../../components/Loading";
 
+import {
+    createRecord,
+    getData,
+    updateRecord,
+    deleteRecord,
+} from "@/lib/api/apiEndpoint";
 
-export default function UsersPage() {
+import { showConfirmSwal } from "../../../../../components/CustomSwal";
+import {
+    Membership,
+    CreateMembershipData,
+} from "../../../../../types/membership";
 
+import styles from "./membership.module.css";
+
+const initialForm = {
+    name: "",
+    price: "",
+    duration: "",
+    description: "",
+    is_active: true,
+};
+
+type MembershipForm = typeof initialForm;
+
+export default function MembershipPage() {
     const [showModal, setShowModal] = useState(false);
     const [showToast, setShowToast] = useState(false);
 
     const [data, setData] = useState<Membership[]>([]);
     const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
 
-    const [toastText, setToastText] = useState("")
-    const [toasStatus, setToastStatus] = useState<
+    const [toastText, setToastText] = useState("");
+    const [toastStatus, setToastStatus] = useState<
         "success" | "error" | "warning" | "info"
-    >("info")
+    >("info");
 
-    const [editingMembership, setEditingMembership] = useState<Membership | null>(null)
+    const [editingMembership, setEditingMembership] =
+        useState<Membership | null>(null);
+
     const [search, setSearch] = useState("");
-
-    // create member
-
-    const showAddModal = () => {
-        setEditingMembership(null)
-        setForm(initialForm)
-        setShowModal(true)
-    }
-
-    const initialForm = {
-        name: "",
-        price: "",
-        duration: "",
-        description: "",
-        is_active: true
-    };
-    
-    const [form, setForm] = useState(initialForm)
-
-    const validateForm = () => {
-        const requiredFields = [
-            ["name", form.name, "Membership Name"],
-            ["price", form.price, "Price"],
-            ["duration", form.duration, "Duration"]
-        ];
-
-        for (const [, value, label] of requiredFields) {
-            if (typeof value === "string" ? !value.trim() : !value) {
-                setToastText(`${label} is required.`);
-                setToastStatus("error");
-                setShowToast(true);
-                return false;
-            }
-        }
-
-        
-
-        return true;
-    };
-
-    const [saving, setSaving] = useState(false)
-
-    const handleInputChange = (
-        e: React.ChangeEvent<
-            HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
-        >
-    ) => {
-        const { name, value } = e.target;
-
-        setForm((prev) => {
-            if (name.includes(".")) {
-                const [parent, child] = name.split(".");
-
-                return {
-                    ...prev,
-                    [parent]: {
-                        ...((prev[parent as keyof typeof prev] as unknown as Record<string, any>) ?? {}),
-                        [child]: value,
-                    },
-                };
-            }
-
-            return {
-                ...prev,
-                [name]: name === "is_active"
-                    ? value === "true"
-                    : value,
-            };
-        });
-    };
-
-    const handleSaveConfirm = async () => {
-
-        if (!validateForm()) {
-            return;
-        }
-        console.log(form);
-        
-        const isEditing = editingMembership !== null;
-
-        await showConfirmSwal({
-            title: isEditing ? "Update Membership?" : "Save Membership?",
-
-            text: isEditing
-                ? "Are you sure you want to update this Membership?"
-                : "Are you sure you want to create this Membership?",
-
-            confirmButtonText: isEditing
-                ? "Yes, Update"
-                : "Yes, Save",
-
-            cancelButtonText: "Cancel",
-
-            onConfirm: async () => {
-                await handleSave();
-            },
-        });
-    };
-
-    const handleSave = async () => {
-
-        try {
-            setSaving(true);
-
-            if(editingMembership){
-                await updateRecord("memberships", editingMembership.id, form);
-
-                setToastText("Membership updated successfully.");
-                setToastStatus("success");
-
-            }else{
-                await createRecord<Membership, CreateMembershipData>("memberships", {
-                    name: form.name,
-                    price: Number(form.price),
-                    duration: Number(form.duration),
-                    description: form.description,
-                    is_active: form.is_active,
-                });
-                setToastText("Membership created successfully.");
-                setToastStatus("success");
-            }
-
-            
-
-            setShowModal(false);
-            setShowToast(true);
-
-            await fetchRecord(page);
-
-        } catch (error) {
-            console.error("Error creating membership:", error);
-        } finally {
-            setSaving(false);
-        }
-    };
-    // =================================
-
-    // edit Member 
-    const handleEditRecord = (member:Membership) => {
-        setEditingMembership(member)
-       
-        
-        setForm({
-            name: member.name,
-            price: member.price.toString(),
-            duration: member.duration.toString(),
-            description: member.description,
-            is_active: member.is_active
-        })
-
-        setShowModal(true);
-    }
-    // ====================================
-
-
-    // Delete Member 
-    const handleDelete = async (member: Membership) => {
-
-        await showConfirmSwal({
-            title: "Delete Membership?",
-            text: `Are you sure you want to delete ${member.name}?`,
-            confirmButtonText: "Yes, Delete",
-            cancelButtonText: "Cancel",
-
-            onConfirm: async () => {
-
-                try {
-
-                    await deleteRecord("memberships", member.id);
-
-                    setToastText("Member deleted successfully.");
-                    setToastStatus("success");
-                    setShowToast(true);
-
-                    await fetchRecord(page);
-
-                } catch (error) {
-
-                    console.error("Delete error:", error);
-
-                    setToastText(
-                        error instanceof Error
-                            ? error.message
-                            : "Failed to delete member."
-                    );
-
-                    setToastStatus("error");
-                    setShowToast(true);
-                }
-            },
-        });
-    };
-    // ====================================
+    const [form, setForm] = useState<MembershipForm>(initialForm);
 
     // Pagination
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
     const [totalUsers, setTotalUsers] = useState(0);
 
-    const handlePageSizeChange = (size: number) => {
-        setPageSize(size);
-        setPage(1);
+    const totalPages = Math.ceil(totalUsers / pageSize);
+
+    const showMessage = (
+        message: string,
+        status: "success" | "error" | "warning" | "info"
+    ) => {
+        setToastText(message);
+        setToastStatus(status);
+        setShowToast(true);
     };
 
+    // Fetch memberships
     const fetchRecord = async (pageNumber: number) => {
-
         try {
-
             setLoading(true);
 
-            const data = await getData<Membership>(
+            const response = await getData<Membership>(
                 "memberships",
                 pageNumber,
                 pageSize,
                 search
             );
 
-            setData(data.results);
-            setTotalUsers(data.count);
-
+            setData(response.results ?? []);
+            setTotalUsers(response.count ?? 0);
         } catch (error) {
-
-            console.error(
-                "Error fetching records:",
-                error
-            );
-
+            console.error("Error fetching memberships:", error);
+            showMessage("Failed to load membership plans.", "error");
         } finally {
-
             setLoading(false);
-
         }
     };
 
     useEffect(() => {
-
         const timeout = setTimeout(() => {
             fetchRecord(page);
         }, 400);
 
         return () => clearTimeout(timeout);
-
     }, [page, pageSize, search]);
 
-    const totalPages = Math.ceil(
-        totalUsers / pageSize
-    );
-
-    const handlePageChange = (newPage: number) => {
-        setPage(newPage);
+    // Add membership
+    const showAddModal = () => {
+        setEditingMembership(null);
+        setForm({ ...initialForm });
+        setShowModal(true);
     };
 
+    // Form validation
+    const validateForm = () => {
+        if (!form.name.trim()) {
+            showMessage("Membership Name is required.", "error");
+            return false;
+        }
+
+        if (!form.price || Number(form.price) <= 0) {
+            showMessage("Please enter a valid membership price.", "error");
+            return false;
+        }
+
+        if (!form.duration || Number(form.duration) <= 0) {
+            showMessage("Please enter a valid duration.", "error");
+            return false;
+        }
+
+        return true;
+    };
+
+    // Input changes
+    const handleInputChange = (
+        e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
+    ) => {
+        const { name, value } = e.target;
+
+        setForm((prev) => ({
+            ...prev,
+            [name]: name === "is_active" ? value === "true" : value,
+        }));
+    };
+
+    // Save confirmation
+    const handleSaveConfirm = async () => {
+        if (!validateForm() || saving) return;
+
+        const isEditing = editingMembership !== null;
+
+        await showConfirmSwal({
+            title: isEditing ? "Update Membership?" : "Save Membership?",
+            text: isEditing
+                ? "Are you sure you want to update this membership?"
+                : "Are you sure you want to create this membership?",
+            confirmButtonText: isEditing ? "Yes, Update" : "Yes, Save",
+            cancelButtonText: "Cancel",
+            onConfirm: async () => {
+                await handleSave();
+            },
+        });
+    };
+
+    // Save membership
+    const handleSave = async () => {
+        try {
+            setSaving(true);
+
+            const payload: CreateMembershipData = {
+                name: form.name.trim(),
+                price: Number(form.price),
+                duration: Number(form.duration),
+                description: form.description,
+                is_active: form.is_active,
+            };
+
+            if (editingMembership) {
+                await updateRecord(
+                    "memberships",
+                    editingMembership.id,
+                    payload
+                );
+
+                showMessage("Membership updated successfully.", "success");
+            } else {
+                await createRecord<Membership, CreateMembershipData>(
+                    "memberships",
+                    payload
+                );
+
+                showMessage("Membership created successfully.", "success");
+            }
+
+            setShowModal(false);
+            setEditingMembership(null);
+            setForm({ ...initialForm });
+
+            await fetchRecord(page);
+        } catch (error) {
+            console.error("Error saving membership:", error);
+
+            showMessage(
+                error instanceof Error
+                    ? error.message
+                    : "Failed to save membership.",
+                "error"
+            );
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    // Edit membership
+    const handleEditRecord = (member: Membership) => {
+        setEditingMembership(member);
+
+        setForm({
+            name: member.name ?? "",
+            price: member.price?.toString() ?? "",
+            duration: member.duration?.toString() ?? "",
+            description: member.description ?? "",
+            is_active: member.is_active,
+        });
+
+        setShowModal(true);
+    };
+
+    // Delete membership
+    const handleDelete = async (member: Membership) => {
+        await showConfirmSwal({
+            title: "Delete Membership?",
+            text: `Are you sure you want to delete ${member.name}?`,
+            confirmButtonText: "Yes, Delete",
+            cancelButtonText: "Cancel",
+            onConfirm: async () => {
+                try {
+                    await deleteRecord("memberships", member.id);
+
+                    showMessage("Membership deleted successfully.", "success");
+
+                    const nextPage =
+                        data.length === 1 && page > 1 ? page - 1 : page;
+
+                    if (nextPage !== page) {
+                        setPage(nextPage);
+                    } else {
+                        await fetchRecord(page);
+                    }
+                } catch (error) {
+                    console.error("Delete error:", error);
+
+                    showMessage(
+                        error instanceof Error
+                            ? error.message
+                            : "Failed to delete membership.",
+                        "error"
+                    );
+                }
+            },
+        });
+    };
+
+    const handlePageSizeChange = (size: number) => {
+        setPageSize(size);
+        setPage(1);
+    };
+
+    const handleSearchChange = (value: string) => {
+        setSearch(value);
+        setPage(1);
+    };
+
+    const activeCount = data.filter((item) => item.is_active).length;
+    const inactiveCount = data.filter((item) => !item.is_active).length;
+
+    const formatPrice = (price: number | string) => {
+        return Number(price).toLocaleString("en-PH", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+        });
+    };
 
     return (
-        <>
-            <div className="d-flex justify-content-between align-items-center mb-4">
+        <div className={styles.page}>
+            {/* Header */}
+            <div className={styles.header}>
+                <div className={styles.headerInfo}>
+                    <div className={styles.headerIcon}>
+                        <FaIdCard />
+                    </div>
 
-                <div>
-                    <h1 className="h3 mb-1">
-                        Membership Plan Management
-                    </h1>
-
-                    <p className="text-muted mb-0">
-                        Manage your membership plans and their details here.
-                    </p>
+                    <div>
+                        <h1 className={styles.pageTitle}>
+                            Membership Plan Management
+                        </h1>
+                        <p className={styles.pageSubtitle}>
+                            Manage your gym membership plans, pricing, and duration.
+                        </p>
+                    </div>
                 </div>
 
                 <button
-                    className="btnSuccess"
+                    type="button"
+                    className={styles.createButton}
                     onClick={showAddModal}
                 >
                     <FaPlus />
-                    Create Membership Plan
+                    <span>Create Membership Plan</span>
                 </button>
-
             </div>
 
-
-            <div className="card border-0 shadow-sm">
-
-                <div className="card-body">
-                    <div className="row justify-content-end">
-                        <div className="col-md-3">
-                            <input
-                                type="text"
-                                className="form-control txtStandard"
-                                placeholder="Search name or email..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                            />
-                        </div>
+            {/* Summary cards */}
+            <div className={styles.summaryGrid}>
+                <div className={styles.summaryCard}>
+                    <div>
+                        <span className={styles.summaryLabel}>
+                            Total Membership Plans
+                        </span>
+                        <h3 className={styles.summaryValue}>{totalUsers}</h3>
+                        <span className={styles.summaryDescription}>
+                            All membership plans
+                        </span>
                     </div>
-                    
-                    <div className="table-responsive">
+                    <div className={`${styles.summaryIcon} ${styles.iconGold}`}>
+                        <FaCrown />
+                    </div>
+                </div>
 
-                        <table className="table table-hover mb-0">
+                <div className={styles.summaryCard}>
+                    <div>
+                        <span className={styles.summaryLabel}>
+                            Active Plans
+                        </span>
+                        <h3 className={styles.summaryValue}>{activeCount}</h3>
+                        <span className={styles.summaryDescription}>
+                            On this page
+                        </span>
+                    </div>
+                    <div className={`${styles.summaryIcon} ${styles.iconSuccess}`}>
+                        <FaCheckCircle />
+                    </div>
+                </div>
 
-                            <thead>
+                <div className={styles.summaryCard}>
+                    <div>
+                        <span className={styles.summaryLabel}>
+                            Inactive Plans
+                        </span>
+                        <h3 className={styles.summaryValue}>{inactiveCount}</h3>
+                        <span className={styles.summaryDescription}>
+                            On this page
+                        </span>
+                    </div>
+                    <div className={`${styles.summaryIcon} ${styles.iconDanger}`}>
+                        <FaTimesCircle />
+                    </div>
+                </div>
+            </div>
+
+            {/* Membership table */}
+            <div className={styles.inventoryCard}>
+                <div className={styles.inventoryHeader}>
+                    <div>
+                        <h2 className={styles.inventoryTitle}>
+                            Membership Plans
+                        </h2>
+                        <p className={styles.inventorySubtitle}>
+                            View and manage all available membership plans.
+                        </p>
+                    </div>
+
+                    <div className={styles.searchWrapper}>
+                        <FaSearch className={styles.searchIcon} />
+                        <input
+                            type="text"
+                            className={styles.searchInput}
+                            placeholder="Search membership name..."
+                            value={search}
+                            onChange={(e) => handleSearchChange(e.target.value)}
+                        />
+                    </div>
+                </div>
+
+                <div className={styles.tableWrapper}>
+                    <table className={styles.table}>
+                        <thead>
+                            <tr>
+                                <th className={styles.numberColumn}>#</th>
+                                <th>Membership Name</th>
+                                <th>Price</th>
+                                <th>Duration (Days)</th>
+                                <th>Status</th>
+                                <th className={styles.actionsColumn}>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {loading ? (
                                 <tr>
-                                    <th>#</th>
-                                    <th>Membership Name</th>
-                                    <th>Price</th>
-                                    <th>Duration(Day's)</th>
-                                    {/* <th>Admin</th> */}
-                                    <th>Status</th>
-                                    <th>Action</th>
+                                    <td colSpan={6}>
+                                        <div className={styles.loadingState}>
+                                            <div className={styles.spinner} />
+                                            <span>Loading membership plans...</span>
+                                        </div>
+                                    </td>
                                 </tr>
-                            </thead>
-
-                            <tbody style={{fontSize:"14px"}}>
-
-                                {loading ? (
-
-                                    <tr>
-                                        <td
-                                            colSpan={6}
-                                            className="text-center py-4"
-                                        >
-                                            Loading users...
+                            ) : data.length === 0 ? (
+                                <tr>
+                                    <td colSpan={6}>
+                                        <div className={styles.emptyState}>
+                                            <div className={styles.emptyIcon}>
+                                                <FaUsers />
+                                            </div>
+                                            <strong>No membership plans found</strong>
+                                            <span>
+                                                Try changing your search or create a new membership plan.
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) : (
+                                data.map((item, index) => (
+                                    <tr key={item.id}>
+                                        <td className={styles.numberCell}>
+                                            {(page - 1) * pageSize + index + 1}
                                         </td>
-                                    </tr>
 
-                                ) : data.length === 0 ? (
-
-                                    <tr>
-                                        <td
-                                            colSpan={6}
-                                            className="text-center py-4"
-                                        >
-                                            No users found.
+                                        <td>
+                                            <div className={styles.nameCell}>
+                                                <div className={styles.membershipIcon}>
+                                                    <FaIdCard />
+                                                </div>
+                                                <span>{item.name}</span>
+                                            </div>
                                         </td>
-                                    </tr>
 
-                                ) : (
+                                        <td className={styles.priceCell}>
+                                            ₱{formatPrice(item.price)}
+                                        </td>
 
-                                    data.map((item, index) => (
+                                        <td>
+                                            <span className={styles.durationBadge}>
+                                                {item.duration} days
+                                            </span>
+                                        </td>
 
-                                        <tr key={item.id}>
+                                        <td>
+                                            <span
+                                                className={
+                                                    item.is_active
+                                                        ? styles.activeBadge
+                                                        : styles.inactiveBadge
+                                                }
+                                            >
+                                                {item.is_active ? "Active" : "Inactive"}
+                                            </span>
+                                        </td>
 
-                                            <td>
-                                                {index + 1}
-                                            </td>
-
-                                            <td className="text-capitalize">
-                                                {item.name}
-                                            </td>
-
-                                            <td className="text-capitalize">
-                                                {item.price}
-                                            </td>
-
-                                            <td>
-                                                {item.duration}
-                                            </td>
-
-                                            {/* <td className="text-capitalize">
-                                                {item.is_admin? "Yes":"No"}
-                                            </td> */}
-
-                                            <td>
-                                                <span className={`badge ${item.is_active?"bg-success":"bg-danger"}`}>
-                                                    {item.is_active?"Active":"Inactive"}
-                                                </span>
-                                            </td>
-
-                                            <td>
-
+                                        <td>
+                                            <div className={styles.actionButtons}>
                                                 <button
-                                                    className="btn btn-sm btn-outline-primary me-2"
+                                                    type="button"
+                                                    className={`${styles.actionButton} ${styles.editButton}`}
                                                     onClick={() => handleEditRecord(item)}
                                                     title="Edit Membership"
                                                 >
@@ -411,154 +474,186 @@ export default function UsersPage() {
                                                 </button>
 
                                                 <button
-                                                    className="btn btn-sm btn-outline-danger me-2"
+                                                    type="button"
+                                                    className={`${styles.actionButton} ${styles.deleteButton}`}
                                                     onClick={() => handleDelete(item)}
                                                     title="Delete Membership"
                                                 >
                                                     <FaRegTrashAlt />
                                                 </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
 
-                                               
-                                            </td>
+                {/* Pagination */}
+                <div className={styles.paginationWrapper}>
+                    <div className={styles.paginationInfo}>
+                        <span>Show</span>
 
-                                        </tr>
+                        <select
+                            className={styles.pageSize}
+                            value={pageSize}
+                            onChange={(e) =>
+                                handlePageSizeChange(Number(e.target.value))
+                            }
+                        >
+                            <option value={10}>10</option>
+                            <option value={25}>25</option>
+                            <option value={50}>50</option>
+                            <option value={100}>100</option>
+                        </select>
 
-                                    ))
+                        <span>entries</span>
 
-                                )}
-
-                            </tbody>
-
-                        </table>
-
+                        <span className={styles.totalCount}>
+                            Total: {totalUsers}
+                        </span>
                     </div>
 
-
-                    {/* Pagination */}
-
-                    <div className="d-flex justify-content-between align-items-center mt-4">
-
-                        <div className="d-flex align-items-center gap-2 text-muted small">
-
-                            <span>Show</span>
-
-                            <select
-                                className="form-select form-select-sm"
-                                style={{ width: "80px" }}
-                                value={pageSize}
-                                onChange={(e) =>
-                                    handlePageSizeChange(Number(e.target.value))
-                                }
-                            >
-                                <option value={10}>10</option>
-                                <option value={25}>25</option>
-                                <option value={50}>50</option>
-                                <option value={100}>100</option>
-                            </select>
-
-                            <span>entries</span>
-
-                        </div>
-
+                    <div className={styles.paginationControl}>
                         <Pagination
                             currentPage={page}
                             totalPages={totalPages}
-                            onPageChange={handlePageChange}
+                            onPageChange={setPage}
+                            variant="gold"
                         />
-
                     </div>
-
                 </div>
-
             </div>
 
-
+            {/* Membership modal */}
             <CustomModal
                 show={showModal}
-                title={editingMembership ? "Edit Membership" : "Create Membership Plan"}
-                handleClose={() => setShowModal(false)}
+                title={
+                    editingMembership
+                        ? "Edit Membership"
+                        : "Create Membership Plan"
+                }
+                handleClose={() => {
+                    if (!saving) setShowModal(false);
+                }}
                 size="lg"
+                variant="gold"
                 content={
-                    <>
-                        <div className="row">
-                            <div className="col-md-4">
-                                <label className="form-label">Membership Name: <span className="text-danger">*</span> </label>
-                                <input
-                                    type="text" 
-                                    className="form-control txtStandard"
-                                    name="name"
-                                    placeholder="Ex. Daily Pass, Monthly Pass"
-                                    value={form.name}
-                                    onChange={handleInputChange}
-                                />
+                    <div className={styles.modalContent}>
+                        <div className={styles.modalIntro}>
+                            <div className={styles.modalIntroIcon}>
+                                <FaIdCard />
                             </div>
-                            <div className="col-md-4">
-                                <label className="form-label">Price: <span className="text-danger">*</span> </label>
-                                <input
-                                    type="number" 
-                                    className="form-control txtStandard"
-                                    name="price"
-                                    placeholder="Ex. 100, 200, 500"
-                                    value={form.price}
-                                    onChange={handleInputChange}
-                                />
-                            </div>
-                            <div className="col-md-4">
-                                <label className="form-label">Duration: <span className="text-danger">*</span> </label>
-                                <input
-                                    type="number" 
-                                    className="form-control txtStandard"
-                                    name="duration"
-                                    placeholder="Ex. 30 Days, 90 Days, 365 Days"
-                                    value={form.duration}
-                                    onChange={handleInputChange}
-                                />
+                            <div>
+                                <strong>
+                                    {editingMembership
+                                        ? "Update membership details"
+                                        : "Membership information"}
+                                </strong>
+                                <p>
+                                    Fill in the membership plan details below.
+                                    Fields marked with * are required.
+                                </p>
                             </div>
                         </div>
-                        <div className="row">
-                            <div className="col-md-12 mt-3">
-                                <label className="form-label">Description: </label>
-                                <textarea
-                                    className="form-control"
-                                    name="description"
-                                    placeholder="Ex. This is a monthly membership plan that allows you to access the gym facilities for 30 days."   
-                                    value={form.description}
-                                    rows={4}
-                                    style={{ fontSize: "14px" }}
-                                    onChange={handleInputChange}
-                                />
+
+                        <div className={styles.formSection}>
+                            <h3 className={styles.sectionTitle}>
+                                Plan Details
+                            </h3>
+
+                            <div className={styles.formGrid}>
+                                <div className={styles.formGroup}>
+                                    <label>
+                                        Membership Name <span>*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        className={styles.modalInput}
+                                        name="name"
+                                        placeholder="Ex. Daily Pass, Monthly Pass"
+                                        value={form.name}
+                                        onChange={handleInputChange}
+                                    />
+                                </div>
+
+                                <div className={styles.formGroup}>
+                                    <label>
+                                        Price (₱) <span>*</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min="0"
+                                        className={styles.modalInput}
+                                        name="price"
+                                        placeholder="Ex. 100, 500, 1500"
+                                        value={form.price}
+                                        onChange={handleInputChange}
+                                    />
+                                </div>
+
+                                <div className={styles.formGroup}>
+                                    <label>
+                                        Duration (Days) <span>*</span>
+                                    </label>
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        className={styles.modalInput}
+                                        name="duration"
+                                        placeholder="Ex. 1, 30, 90, 365"
+                                        value={form.duration}
+                                        onChange={handleInputChange}
+                                    />
+                                </div>
+
+                                <div className={`${styles.formGroup} ${styles.fullWidth}`}>
+                                    <label>Description</label>
+                                    <textarea
+                                        className={styles.modalInput}
+                                        name="description"
+                                        placeholder="Enter membership plan description..."
+                                        value={form.description}
+                                        rows={4}
+                                        onChange={handleInputChange}
+                                    />
+                                </div>
+
+                                <div className={styles.formGroup}>
+                                    <label>Status</label>
+                                    <select
+                                        className={styles.modalInput}
+                                        name="is_active"
+                                        value={form.is_active.toString()}
+                                        onChange={handleInputChange}
+                                    >
+                                        <option value="true">Active</option>
+                                        <option value="false">Inactive</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
-                        <div className="row">
-                            <div className="col-md-4 mt-3">
-                                <label className="form-label">Status: </label>
-                                <select
-                                    className="form-select"
-                                    name="is_active"
-                                    value={form.is_active.toString()}
-                                    onChange={handleInputChange}
-                                >
-                                    <option value="true">Active</option>
-                                    <option value="false">Inactive</option>
-                                </select>
-                            </div>
-                        </div>
-                    </> 
+                    </div>
                 }
                 onSave={handleSaveConfirm}
-                saveText={editingMembership ? "Update Membership" : "Add Membership"}
+                saveText={
+                    saving
+                        ? "Saving..."
+                        : editingMembership
+                            ? "Update Membership"
+                            : "Add Membership"
+                }
             />
-
 
             <CustomToast
                 show={showToast}
                 message={toastText}
-                type={toasStatus}
+                type={toastStatus}
                 onClose={() => setShowToast(false)}
             />
-            <Loading
-                loading={loading}
-            />
-        </>
+
+            <Loading loading={loading} />
+        </div>
     );
 }

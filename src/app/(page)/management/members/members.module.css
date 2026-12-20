@@ -1,0 +1,597 @@
+
+.page {
+    width: 100%;
+    padding-bottom: 25px;
+}
+
+/* Header */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.pageTitle {
+    font-size: 26px;
+    font-weight: 750;
+    color: #252525;
+    margin: 0 0 5px;
+    letter-spacing: -0.6px;
+}
+
+.pageSubtitle {
+    font-size: 14px;
+    color: #858585;
+    margin: 0;
+}
+
+.createButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 11px 20px;
+    border: 1px solid #FFBD32;
+    border-radius: 9px;
+    background: #FFBD32;
+    color: #252525;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+}
+
+.createButton:hover {
+    background: #e5a51e;
+    border-color: #e5a51e;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255, 189, 50, 0.25);
+}
+
+/* Main Card */
+.inventoryCard {
+    background: #ffffff;
+    border: 1px solid #eeeeee;
+    border-radius: 13px;
+    box-shadow: 0 3px 15px rgba(0, 0, 0, 0.035);
+    overflow: hidden;
+}
+
+.inventoryHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 22px 24px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.inventoryTitle {
+    font-size: 16px;
+    font-weight: 700;
+    color: #292929;
+    margin: 0 0 5px;
+}
+
+.inventorySubtitle {
+    font-size: 13px;
+    color: #929292;
+    margin: 0;
+}
+
+/* Search */
+.searchWrapper {
+    width: 300px;
+    max-width: 100%;
+}
+
+.searchInput {
+    width: 100%;
+    height: 40px;
+    padding: 0 14px;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+    outline: none;
+    font-size: 13px;
+    color: #333333;
+    transition: all 0.2s ease;
+}
+
+.searchInput:focus {
+    border-color: #FFBD32;
+    box-shadow: 0 0 0 3px rgba(255, 189, 50, 0.15);
+}
+
+/* Table */
+.tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    white-space: nowrap;
+}
+
+.table thead {
+    background: #fffaf0;
+}
+
+.table th {
+    padding: 15px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #777777;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    border-bottom: 1px solid #f0e8d8;
+}
+
+.table td {
+    padding: 13px 18px;
+    font-size: 13px;
+    color: #555555;
+    border-bottom: 1px solid #f1f1f1;
+    vertical-align: middle;
+}
+
+.table tbody tr {
+    transition: background 0.2s ease;
+}
+
+.table tbody tr:hover {
+    background: #fffdf7;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #f1e5c9;
+}
+
+.nameCell {
+    font-weight: 600;
+    color: #333333 !important;
+    text-transform: capitalize;
+}
+
+/* Actions */
+.actionButtons {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.actionButton {
+    width: 33px;
+    height: 33px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    font-size: 13px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.editButton {
+    color: #a9780e;
+    background: #fff5dc;
+    border: 1px solid #f4dfad;
+}
+
+.editButton:hover {
+    background: #FFBD32;
+    color: #252525;
+}
+
+.deleteButton {
+    color: #dc3545;
+    background: #fff0f0;
+    border: 1px solid #f5d0d3;
+}
+
+.deleteButton:hover {
+    background: #dc3545;
+    color: #ffffff;
+}
+
+.profileButton {
+    color: #4c6f9c;
+    background: #eff5fc;
+    border: 1px solid #d8e5f5;
+}
+
+.profileButton:hover {
+    background: #4c6f9c;
+    color: #ffffff;
+}
+
+/* Status */
+.activeBadge,
+.inactiveBadge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.activeBadge {
+    color: #198754;
+    background: #e8f6ee;
+}
+
+.inactiveBadge {
+    color: #dc3545;
+    background: #fff0f0;
+}
+
+/* Empty State */
+.emptyState {
+    text-align: center;
+    padding: 45px 15px !important;
+    color: #999999 !important;
+}
+
+/* Pagination */
+.paginationWrapper {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 24px;
+    border-top: 1px solid #eeeeee;
+}
+
+.paginationInfo {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 13px;
+    color: #777777;
+}
+
+.pageSize {
+    width: 75px;
+    height: 34px;
+    border: 1px solid #e3e3e3;
+    border-radius: 7px;
+    padding: 0 8px;
+    background: #ffffff;
+    outline: none;
+    font-size: 13px;
+}
+
+.pageSize:focus {
+    border-color: #FFBD32;
+    box-shadow: 0 0 0 3px rgba(255, 189, 50, 0.13);
+}
+
+.totalCount {
+    margin-left: 10px;
+    font-weight: 600;
+    color: #555555;
+}
+
+/* Modal Form */
+.memberForm {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.profileSection {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 18px;
+    border: 1px solid #f1e5c9;
+    background: #fffdf8;
+    border-radius: 12px;
+}
+
+.avatarUpload {
+    position: relative;
+    width: 115px;
+    height: 115px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 3px solid #f1dfb8;
+    background: #f8f9fa;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.avatarUpload:hover {
+    border-color: #FFBD32;
+}
+
+.avatarUpload img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.avatarCameraBadge {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.55);
+    color: #ffffff;
+    text-align: center;
+    padding: 5px 0;
+    font-size: 13px;
+}
+
+.profileControls {
+    flex: 1;
+    min-width: 0;
+}
+
+.profileLabel {
+    display: block;
+    margin-bottom: 12px;
+    color: #333333;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.profileButtons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.uploadButton,
+.cameraButton,
+.removeButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 8px 12px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.uploadButton {
+    background: #FFBD32;
+    color: #252525;
+    border: 1px solid #FFBD32;
+}
+
+.uploadButton:hover {
+    background: #e5a51e;
+}
+
+.cameraButton {
+    background: #fff5dc;
+    color: #9b6b08;
+    border: 1px solid #f1dfb8;
+}
+
+.cameraButton:hover {
+    background: #ffe8b1;
+}
+
+.cameraButton:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.removeButton {
+    background: #fff0f0;
+    color: #dc3545;
+    border: 1px solid #f5d0d3;
+}
+
+.removeButton:hover {
+    background: #dc3545;
+    color: #ffffff;
+}
+
+.imageHint {
+    margin: 10px 0 0;
+    font-size: 11px;
+    color: #999999;
+}
+
+/* Camera */
+.cameraContainer {
+    margin-top: 15px;
+}
+
+.cameraVideo {
+    width: 280px;
+    max-width: 100%;
+    border-radius: 9px;
+    background: #000000;
+    transform: scaleX(-1);
+}
+
+.cameraActions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.captureButton,
+.cancelCameraButton {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+}
+
+.captureButton {
+    background: #FFBD32;
+    color: #252525;
+}
+
+.captureButton:hover {
+    background: #e5a51e;
+}
+
+.cancelCameraButton {
+    background: #eeeeee;
+    color: #555555;
+}
+
+.cancelCameraButton:hover {
+    background: #dddddd;
+}
+
+/* Form Sections */
+.formSection {
+    padding-bottom: 22px;
+    border-bottom: 1px solid #eeeeee;
+}
+
+.formSection:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+}
+
+.sectionHeading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.sectionIcon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff5dc;
+    color: #b17b0a;
+    border-radius: 9px;
+    font-size: 16px;
+}
+
+.sectionHeading h6 {
+    margin: 0 0 3px;
+    color: #303030;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.sectionHeading p {
+    margin: 0;
+    color: #999999;
+    font-size: 11px;
+}
+
+.formLabel {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #555555;
+}
+
+.formLabel span {
+    color: #dc3545;
+}
+
+.formInput {
+    min-height: 39px;
+    border: 1px solid #e3e3e3 !important;
+    border-radius: 7px !important;
+    font-size: 13px !important;
+    color: #333333;
+    box-shadow: none !important;
+}
+
+.formInput:focus {
+    border-color: #FFBD32 !important;
+    box-shadow: 0 0 0 3px rgba(255, 189, 50, 0.14) !important;
+}
+
+textarea.formInput {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .inventoryHeader {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .searchWrapper {
+        width: 100%;
+    }
+
+    .paginationWrapper {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .paginationInfo {
+        flex-wrap: wrap;
+    }
+
+    .profileSection {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 480px) {
+    .pageTitle {
+        font-size: 22px;
+    }
+
+    .createButton {
+        width: 100%;
+    }
+
+    .inventoryHeader,
+    .paginationWrapper {
+        padding: 16px;
+    }
+
+    .profileSection {
+        padding: 13px;
+    }
+
+    .profileButtons {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

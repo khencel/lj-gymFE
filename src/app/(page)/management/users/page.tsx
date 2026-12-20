@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
@@ -5,101 +6,114 @@ import {
     FaPencilAlt,
     FaRegTrashAlt,
     FaPlus,
-    FaCommentDollar 
+    FaUsers,
+    FaSearch,
+    FaUserShield,
+    FaUserCheck,
+    FaUserTimes,
 } from "react-icons/fa";
-import Link from "next/link";
 
 import CustomModal from "../../../../../components/Modal";
 import CustomToast from "../../../../../components/Toas";
 import Pagination from "../../../../../components/Pagination";
 
 import { User } from "../../../../../types/user";
-import { getUsers, createUser, updateUser, deleteUser } from "@/lib/api/users";
+import {
+    getUsers,
+    createUser,
+    updateUser,
+    deleteUser,
+} from "@/lib/api/users";
 import { showConfirmSwal } from "../../../../../components/CustomSwal";
 
+import styles from "./users.module.css";
+
+const initialForm = {
+    first_name: "",
+    last_name: "",
+    gender: "",
+    date_of_birth: "",
+    email: "",
+    is_active: false,
+    is_admin: false,
+};
 
 export default function UsersPage() {
-
     const [showModal, setShowModal] = useState(false);
     const [showToast, setShowToast] = useState(false);
 
     const [users, setUsers] = useState<User[]>([]);
     const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
 
-    const [toastText, setToastText] = useState("")
-    const [toasStatus, setToastStatus] = useState<
+    const [toastText, setToastText] = useState("");
+    const [toastStatus, setToastStatus] = useState<
         "success" | "error" | "warning" | "info"
-    >("info")
+    >("info");
 
-    const [editingUser, setEditingUser] = useState<User | null>(null)
+    const [editingUser, setEditingUser] = useState<User | null>(null);
     const [search, setSearch] = useState("");
 
-    // create user 
+    const [form, setForm] = useState(initialForm);
 
-    const showAddModal = () => {
-        setForm({
-            first_name: "",
-            last_name: "",
-            gender: "",
-            date_of_birth: "",
-            email: "",
-            is_active:false,
-            is_admin:false
-        });
-        setEditingUser(null)
-        setShowModal(true)
-    }
-    const [form, setForm] = useState({
-        first_name: "",
-        last_name:"",
-        gender:"",
-        date_of_birth:"",
-        email:"",
-        is_active:false,
-        is_admin:false
-    })
+    // Pagination
+    const [page, setPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
+    const [totalUsers, setTotalUsers] = useState(0);
 
-    const validateForm = () => {
-        if (!form.email.trim()) {
-            setToastText("Email is required.")
-            setToastStatus("error")
-            setShowToast(true)
-            return false;
-        }
+    const totalPages = Math.ceil(totalUsers / pageSize);
 
-        if (!form.first_name.trim()) {
-            setToastText("First name is required.")
-            setToastStatus("error")
-            setShowToast(true)
-            return false;
-        }
-
-        if (!form.last_name.trim()) {
-            setToastText("Last name is required.")
-            setToastStatus("error")
-            setShowToast(true)
-            return false;
-        }
-
-        // if (!form.gender) {
-        //     setToastText("Gender is required.")
-        //     setToastStatus("error")
-        //     setShowToast(true)
-        //     return false;
-        // }
-
-        // if (!form.date_of_birth) {
-        //     setToastText("Date of birth is required.")
-        //     setToastStatus("error")
-        //     setShowToast(true)
-        //     return false;
-        // }
-
-        return true;
+    const showMessage = (
+        message: string,
+        status: "success" | "error" | "warning" | "info"
+    ) => {
+        setToastText(message);
+        setToastStatus(status);
+        setShowToast(true);
     };
 
-    const [saving, setSaving] = useState(false)
+    // Fetch users
+    const fetchUsers = async (pageNumber: number) => {
+        try {
+            setLoading(true);
 
+            const response = await getUsers(
+                pageNumber,
+                pageSize,
+                search
+            );
+
+            setUsers(response.results);
+            setTotalUsers(response.count);
+        } catch (error) {
+            console.error("Error fetching users:", error);
+            showMessage(
+                error instanceof Error
+                    ? error.message
+                    : "Failed to fetch users.",
+                "error"
+            );
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            fetchUsers(page);
+        }, 400);
+
+        return () => clearTimeout(timeout);
+    }, [page, pageSize, search]);
+
+    // Create user
+    const showAddModal = () => {
+        setEditingUser(null);
+        setForm({ ...initialForm });
+        setShowModal(true);
+    };
+
+    // Input changes
     const handleInputChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
     ) => {
@@ -107,95 +121,94 @@ export default function UsersPage() {
 
         setForm((prev) => ({
             ...prev,
-            [name]: name === "is_active"
-                ? value === "true"
-                : value,
+            [name]:
+                name === "is_active" || name === "is_admin"
+                    ? value === "true"
+                    : value,
         }));
     };
 
-    const handleSaveConfirm = async () => {
-
-        if (!validateForm()) {
-            return;
+    // Validation
+    const validateForm = () => {
+        if (!form.email.trim()) {
+            showMessage("Email is required.", "error");
+            return false;
         }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(form.email)) {
+            showMessage("Please enter a valid email address.", "error");
+            return false;
+        }
+
+        if (!form.first_name.trim()) {
+            showMessage("First name is required.", "error");
+            return false;
+        }
+
+        if (!form.last_name.trim()) {
+            showMessage("Last name is required.", "error");
+            return false;
+        }
+
+        return true;
+    };
+
+    // Confirm save
+    const handleSaveConfirm = async () => {
+        if (!validateForm()) return;
 
         const isEditing = editingUser !== null;
 
         await showConfirmSwal({
             title: isEditing ? "Update User?" : "Save User?",
-
             text: isEditing
                 ? "Are you sure you want to update this user?"
                 : "Are you sure you want to create this user?",
-
-            confirmButtonText: isEditing
-                ? "Yes, Update"
-                : "Yes, Save",
-
+            confirmButtonText: isEditing ? "Yes, Update" : "Yes, Save",
             cancelButtonText: "Cancel",
-
             onConfirm: async () => {
                 await handleSave();
             },
         });
     };
 
+    // Save user
     const handleSave = async () => {
-
-        if (
-            !form.email.trim() ||
-            !form.first_name.trim() ||
-            !form.last_name.trim() 
-        ) {
-            alert("Please fill in all required fields.");
-            return;
-        }
-
         try {
             setSaving(true);
 
-            if(editingUser){
+            if (editingUser) {
                 await updateUser(editingUser.id, form);
-
-                setToastText("User updated successfully.");
-                setToastStatus("success");
-
-            }else{
+                showMessage("User updated successfully.", "success");
+            } else {
                 await createUser(form);
-                setToastText("User created successfully.");
-                setToastStatus("success");
+                showMessage("User created successfully.", "success");
             }
 
-            
-
             setShowModal(false);
-            setShowToast(true);
-
-            setForm({
-                first_name: "",
-                last_name: "",
-                gender: "",
-                date_of_birth: "",
-                email: "",
-                is_active: false,
-                is_admin:false
-            });
+            setForm({ ...initialForm });
 
             await fetchUsers(page);
-
         } catch (error) {
-            console.error("Error creating user:", error);
+            console.error("Error saving user:", error);
+
+            showMessage(
+                error instanceof Error
+                    ? error.message
+                    : "Failed to save user.",
+                "error"
+            );
         } finally {
             setSaving(false);
         }
     };
-    // =================================
 
-    // edit User 
-    const handleEditUser = (user:User) => {
-        setEditingUser(user)
-       
-        
+    // Edit user
+    const handleEditUser = (user: User) => {
+        setEditingUser(user);
+
         setForm({
             first_name: user.first_name,
             last_name: user.last_name,
@@ -203,17 +216,14 @@ export default function UsersPage() {
             gender: user.gender ?? "",
             date_of_birth: user.date_of_birth ?? "",
             is_active: user.is_active,
-            is_admin: user.is_admin
-        })
+            is_admin: user.is_admin,
+        });
 
         setShowModal(true);
-    }
-    // ====================================
+    };
 
-
-    // Delete User 
+    // Delete user
     const handleDelete = async (user: User) => {
-
         await showConfirmSwal({
             title: "Delete User?",
             text: `Are you sure you want to delete ${user.first_name} ${user.last_name}?`,
@@ -221,210 +231,238 @@ export default function UsersPage() {
             cancelButtonText: "Cancel",
 
             onConfirm: async () => {
-
                 try {
-
                     await deleteUser(user.id);
 
-                    setToastText("User deleted successfully.");
-                    setToastStatus("success");
-                    setShowToast(true);
+                    showMessage("User deleted successfully.", "success");
 
-                    await fetchUsers(page);
-
+                    // If last item on page was deleted, go back one page.
+                    if (users.length === 1 && page > 1) {
+                        setPage((prev) => prev - 1);
+                    } else {
+                        await fetchUsers(page);
+                    }
                 } catch (error) {
-
                     console.error("Delete error:", error);
 
-                    setToastText(
+                    showMessage(
                         error instanceof Error
                             ? error.message
-                            : "Failed to delete user."
+                            : "Failed to delete user.",
+                        "error"
                     );
-
-                    setToastStatus("error");
-                    setShowToast(true);
                 }
             },
         });
     };
-    // ====================================
-
-    // Pagination
-    const [page, setPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
-    const [totalUsers, setTotalUsers] = useState(0);
 
     const handlePageSizeChange = (size: number) => {
         setPageSize(size);
         setPage(1);
     };
 
-    const fetchUsers = async (pageNumber: number) => {
-
-        try {
-
-            setLoading(true);
-
-            const data = await getUsers(
-                pageNumber,
-                pageSize,
-                search
-            );
-
-            setUsers(data.results);
-            setTotalUsers(data.count);
-
-        } catch (error) {
-
-            console.error(
-                "Error fetching users:",
-                error
-            );
-
-        } finally {
-
-            setLoading(false);
-
-        }
-    };
-
-    useEffect(() => {
-
-        const timeout = setTimeout(() => {
-            fetchUsers(page);
-        }, 400);
-
-        return () => clearTimeout(timeout);
-
-    }, [page, pageSize, search]);
-
-    const totalPages = Math.ceil(
-        totalUsers / pageSize
-    );
-
     const handlePageChange = (newPage: number) => {
         setPage(newPage);
     };
 
+    // Current page summary
+    const activeUsers = users.filter((user) => user.is_active).length;
+    const inactiveUsers = users.filter((user) => !user.is_active).length;
+    const adminUsers = users.filter((user) => user.is_admin).length;
 
     return (
-        <>
-            <div className="d-flex justify-content-between align-items-center mb-4">
+        <div className={styles.page}>
+            {/* Header */}
+            <div className={styles.header}>
+                <div className={styles.headerInfo}>
+                    <div className={styles.headerIcon}>
+                        <FaUsers />
+                    </div>
 
-                <div>
-                    <h1 className="h3 mb-1">
-                        Users
-                    </h1>
-
-                    <p className="text-muted mb-0">
-                        Manage your users and their permissions.
-                    </p>
+                    <div>
+                        <h1 className={styles.pageTitle}>Users</h1>
+                        <p className={styles.pageSubtitle}>
+                            Manage system users, administrators, and account status.
+                        </p>
+                    </div>
                 </div>
 
                 <button
-                    className="btnSuccess"
+                    className={styles.createButton}
                     onClick={showAddModal}
                 >
                     <FaPlus />
-                    Create User
+                    <span>Create User</span>
                 </button>
-
             </div>
 
-
-            <div className="card border-0 shadow-sm">
-
-                <div className="card-body">
-                    <div className="row justify-content-end">
-                        <div className="col-md-3">
-                            <input
-                                type="text"
-                                className="form-control txtStandard"
-                                placeholder="Search name or email..."
-                                value={search}
-                                onChange={(e) => setSearch(e.target.value)}
-                            />
-                        </div>
+            {/* Summary Cards */}
+            <div className={styles.summaryGrid}>
+                <div className={styles.summaryCard}>
+                    <div>
+                        <span className={styles.summaryLabel}>Total Users</span>
+                        <h2 className={styles.summaryValue}>{totalUsers}</h2>
+                        <span className={styles.summaryDescription}>
+                            Registered accounts
+                        </span>
                     </div>
-                    
-                    <div className="table-responsive">
+                    <div className={`${styles.summaryIcon} ${styles.iconGold}`}>
+                        <FaUsers />
+                    </div>
+                </div>
 
-                        <table className="table table-hover mb-0">
+                <div className={styles.summaryCard}>
+                    <div>
+                        <span className={styles.summaryLabel}>Active Users</span>
+                        <h2 className={`${styles.summaryValue} ${styles.successText}`}>
+                            {activeUsers}
+                        </h2>
+                        <span className={styles.summaryDescription}>
+                            On this page
+                        </span>
+                    </div>
+                    <div className={`${styles.summaryIcon} ${styles.iconSuccess}`}>
+                        <FaUserCheck />
+                    </div>
+                </div>
 
-                            <thead>
+                <div className={styles.summaryCard}>
+                    <div>
+                        <span className={styles.summaryLabel}>Inactive Users</span>
+                        <h2 className={`${styles.summaryValue} ${styles.dangerText}`}>
+                            {inactiveUsers}
+                        </h2>
+                        <span className={styles.summaryDescription}>
+                            On this page
+                        </span>
+                    </div>
+                    <div className={`${styles.summaryIcon} ${styles.iconDanger}`}>
+                        <FaUserTimes />
+                    </div>
+                </div>
+
+                <div className={styles.summaryCard}>
+                    <div>
+                        <span className={styles.summaryLabel}>Administrators</span>
+                        <h2 className={styles.summaryValue}>{adminUsers}</h2>
+                        <span className={styles.summaryDescription}>
+                            On this page
+                        </span>
+                    </div>
+                    <div className={`${styles.summaryIcon} ${styles.iconGold}`}>
+                        <FaUserShield />
+                    </div>
+                </div>
+            </div>
+
+            {/* Users Table */}
+            <div className={styles.inventoryCard}>
+                <div className={styles.inventoryHeader}>
+                    <div>
+                        <h5 className={styles.inventoryTitle}>User Management</h5>
+                        <p className={styles.inventorySubtitle}>
+                            View and manage all registered system accounts.
+                        </p>
+                    </div>
+
+                    <div className={styles.searchWrapper}>
+                        <FaSearch className={styles.searchIcon} />
+                        <input
+                            type="text"
+                            className={styles.searchInput}
+                            placeholder="Search name or email..."
+                            value={search}
+                            onChange={(e) => {
+                                setSearch(e.target.value);
+                                setPage(1);
+                            }}
+                        />
+                    </div>
+                </div>
+
+                <div className={styles.tableWrapper}>
+                    <table className={styles.table}>
+                        <thead>
+                            <tr>
+                                <th className={styles.numberColumn}>#</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Email Address</th>
+                                <th>Admin</th>
+                                <th>Status</th>
+                                <th className={styles.actionsColumn}>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {loading ? (
                                 <tr>
-                                    <th>#</th>
-                                    <th>First Name</th>
-                                    <th>Last Name</th>
-                                    <th>Email Address</th>
-                                    <th>Admin</th>
-                                    <th>Status</th>
-                                    <th>Action</th>
+                                    <td colSpan={7}>
+                                        <div className={styles.loadingState}>
+                                            <div className={styles.spinner} />
+                                            <span>Loading users...</span>
+                                        </div>
+                                    </td>
                                 </tr>
-                            </thead>
-
-                            <tbody style={{fontSize:"14px"}}>
-
-                                {loading ? (
-
-                                    <tr>
-                                        <td
-                                            colSpan={6}
-                                            className="text-center py-4"
-                                        >
-                                            Loading users...
+                            ) : users.length === 0 ? (
+                                <tr>
+                                    <td colSpan={7}>
+                                        <div className={styles.emptyState}>
+                                            <div className={styles.emptyIcon}>
+                                                <FaUsers />
+                                            </div>
+                                            <strong>No users found</strong>
+                                            <span>
+                                                Try changing your search or create a new user.
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                            ) : (
+                                users.map((user, index) => (
+                                    <tr key={user.id}>
+                                        <td className={styles.numberCell}>
+                                            {(page - 1) * pageSize + index + 1}
                                         </td>
-                                    </tr>
 
-                                ) : users.length === 0 ? (
-
-                                    <tr>
-                                        <td
-                                            colSpan={6}
-                                            className="text-center py-4"
-                                        >
-                                            No users found.
+                                        <td className={styles.nameCell}>
+                                            {user.first_name}
                                         </td>
-                                    </tr>
 
-                                ) : (
+                                        <td className={styles.nameCell}>
+                                            {user.last_name}
+                                        </td>
 
-                                    users.map((user, index) => (
+                                        <td>{user.email}</td>
 
-                                        <tr key={user.id}>
+                                        <td>
+                                            <span
+                                                className={
+                                                    user.is_admin
+                                                        ? styles.adminBadge
+                                                        : styles.userBadge
+                                                }
+                                            >
+                                                {user.is_admin ? "Admin" : "User"}
+                                            </span>
+                                        </td>
 
-                                            <td>
-                                                {index + 1}
-                                            </td>
+                                        <td>
+                                            <span
+                                                className={
+                                                    user.is_active
+                                                        ? styles.activeBadge
+                                                        : styles.inactiveBadge
+                                                }
+                                            >
+                                                {user.is_active ? "Active" : "Inactive"}
+                                            </span>
+                                        </td>
 
-                                            <td className="text-capitalize">
-                                                {user.first_name}
-                                            </td>
-
-                                            <td className="text-capitalize">
-                                                {user.last_name}
-                                            </td>
-
-                                            <td>
-                                                {user.email}
-                                            </td>
-
-                                            <td className="text-capitalize">
-                                                {user.is_admin? "Yes":"No"}
-                                                
-                                            </td>
-
-                                            <td>
-                                                <span className={`badge ${user.is_active?"bg-success":"bg-danger"}`}>
-                                                    {user.is_active?"Active":"Inactive"}
-                                                </span>
-                                            </td>
-
-                                            <td>
-
+                                        <td>
+                                            <div className={styles.actionButtons}>
                                                 <button
-                                                    className="btn btn-sm btn-outline-primary me-2"
+                                                    className={`${styles.actionButton} ${styles.editButton}`}
                                                     onClick={() => handleEditUser(user)}
                                                     title="Edit User"
                                                 >
@@ -432,194 +470,203 @@ export default function UsersPage() {
                                                 </button>
 
                                                 <button
-                                                    className="btn btn-sm btn-outline-danger me-2"
+                                                    className={`${styles.actionButton} ${styles.deleteButton}`}
                                                     onClick={() => handleDelete(user)}
                                                     title="Delete User"
                                                 >
                                                     <FaRegTrashAlt />
                                                 </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
 
-                                                {/* <Link href={`users/${user.id}`}>
-                                                <button
-                                                    className="btn btn-sm btn-outline-primary me-2"
-                                                    
-                                                    title="Payment User"
-                                                    
-                                                >
-                                                    <FaCommentDollar />
-                                                </button>
-                                                </Link> */}
-                                            </td>
+                {/* Pagination */}
+                <div className={styles.paginationWrapper}>
+                    <div className={styles.paginationInfo}>
+                        <span>Show</span>
 
-                                        </tr>
+                        <select
+                            className={styles.pageSize}
+                            value={pageSize}
+                            onChange={(e) =>
+                                handlePageSizeChange(Number(e.target.value))
+                            }
+                        >
+                            <option value={10}>10</option>
+                            <option value={25}>25</option>
+                            <option value={50}>50</option>
+                            <option value={100}>100</option>
+                        </select>
 
-                                    ))
+                        <span>entries</span>
 
-                                )}
-
-                            </tbody>
-
-                        </table>
-
+                        <span className={styles.totalCount}>
+                            Total: {totalUsers}
+                        </span>
                     </div>
 
-
-                    {/* Pagination */}
-
-                    <div className="d-flex justify-content-between align-items-center mt-4">
-
-                        <div className="d-flex align-items-center gap-2 text-muted small">
-
-                            <span>Show</span>
-
-                            <select
-                                className="form-select form-select-sm"
-                                style={{ width: "80px" }}
-                                value={pageSize}
-                                onChange={(e) =>
-                                    handlePageSizeChange(Number(e.target.value))
-                                }
-                            >
-                                <option value={10}>10</option>
-                                <option value={25}>25</option>
-                                <option value={50}>50</option>
-                                <option value={100}>100</option>
-                            </select>
-
-                            <span>entries</span>
-
-                        </div>
-
+                    <div className={styles.paginationControl}>
                         <Pagination
                             currentPage={page}
                             totalPages={totalPages}
                             onPageChange={handlePageChange}
+                            variant="gold"
                         />
-
                     </div>
-
                 </div>
-
             </div>
 
-
+            {/* Create / Edit Modal */}
             <CustomModal
                 show={showModal}
                 title={editingUser ? "Edit User" : "Create User"}
                 handleClose={() => setShowModal(false)}
-                content={
-                    <>
-                        <div className="row">
-                            <div className="col-md-6">
-                                <label>Email Address:</label>
-                                <input type="email" 
-                                    className="form-control txtStandard"
-                                    name="email"
-                                    value={form.email}
-                                    onChange={handleInputChange}
-                                    required
-                                />
-                            </div>
-                        </div>
-                        <div className="row">
-                            <div className="col-md-6">
-                                <label>First Name:</label>
-                                <input type="text" 
-                                    className="form-control txtStandard"
-                                    name="first_name"
-                                    value={form.first_name}
-                                    onChange={handleInputChange}
-                                    required
-                                />
-                            </div>
-
-                            <div className="col-md-6">
-                                <label>Last Name:</label>
-                                <input type="text" 
-                                    className="form-control txtStandard"
-                                    name="last_name"
-                                    value={form.last_name}
-                                    onChange={handleInputChange}
-                                    required
-                                />
-                            </div>
-                        </div>
-                    
-                        <div className="row mt-2">
-                            <div className="col-md-6">
-                                <label>Is_admin:</label>
-                                <select name="is_admin"
-                                    className="form-control txtStandard"
-                                    value={String(form.is_admin)}
-                                    onChange={handleInputChange}
-                                    required
-                                >
-                                    <option value="" hidden>Select One</option>
-                                    <option value="true">Yes</option>
-                                    <option value="false">No</option>
-
-                                </select>
-                            </div>
-
-                            <div className="col-md-6">
-                                <label>Status:</label>
-                                <select
-                                    name="is_active"
-                                    className="form-control txtStandard"
-                                    value={String(form.is_active)}
-                                    onChange={handleInputChange}
-                                    required
-                                >
-                                    <option value="" hidden>Select Status</option>
-                                    <option value="true">Active</option>
-                                    <option value="false">Inactive</option>
-                                </select>
-                            </div>
-
-                            {/* <div className="col-md-6">
-                                <label>Date of Birth:</label>
-                                <input type="date" 
-                                    className="form-control txtStandard"
-                                    name="date_of_birth"
-                                    value={form.date_of_birth}
-                                    onChange={handleInputChange}
-                                    required
-                                />
-                            </div> */}
-                        </div>
-
-
-                       
-
-                        <div className="row mt-3">
-                            <div className="col">
-                                <span>
-                                    <i>Note:</i>{" "}
-                                    <small>
-                                        The default password for newly created
-                                        user accounts and password resets is
-                                        "ljgym@123". Users are encouraged to
-                                        change their password upon their first
-                                        login for security purposes.
-                                    </small>
-                                </span>
-                            </div>
-                        </div>
-                    </>
-                    
-                }
+                size="lg"
+                variant="gold"
                 onSave={handleSaveConfirm}
-                saveText={editingUser ? "Update User" : "Add User"}
-            />
+                saveText={
+                    saving
+                        ? "Saving..."
+                        : editingUser
+                            ? "Update User"
+                            : "Add User"
+                }
+                showSave={true}
+                content={
+                    <div className={styles.modalContent}>
+                        <div className={styles.modalIntro}>
+                            <div className={styles.modalIntroIcon}>
+                                <FaUserShield />
+                            </div>
+                            <div>
+                                <h6>
+                                    {editingUser ? "Update Account Details" : "New User Account"}
+                                </h6>
+                                <p>
+                                    Enter the user's information and account permissions.
+                                </p>
+                            </div>
+                        </div>
 
+                        <div className={styles.formSection}>
+                            <h6 className={styles.sectionTitle}>
+                                Account Information
+                            </h6>
+
+                            <div className={styles.formGrid}>
+                                <div className={styles.formGroup}>
+                                    <label>
+                                        Email Address <span>*</span>
+                                    </label>
+                                    <input
+                                        type="email"
+                                        name="email"
+                                        className={styles.modalInput}
+                                        placeholder="Enter email address"
+                                        value={form.email}
+                                        onChange={handleInputChange}
+                                        required
+                                    />
+                                </div>
+
+                                <div className={styles.formGroup}>
+                                    <label>
+                                        First Name <span>*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="first_name"
+                                        className={styles.modalInput}
+                                        placeholder="Enter first name"
+                                        value={form.first_name}
+                                        onChange={handleInputChange}
+                                        required
+                                    />
+                                </div>
+
+                                <div className={styles.formGroup}>
+                                    <label>
+                                        Last Name <span>*</span>
+                                    </label>
+                                    <input
+                                        type="text"
+                                        name="last_name"
+                                        className={styles.modalInput}
+                                        placeholder="Enter last name"
+                                        value={form.last_name}
+                                        onChange={handleInputChange}
+                                        required
+                                    />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className={styles.formSection}>
+                            <h6 className={styles.sectionTitle}>
+                                Account Permissions
+                            </h6>
+
+                            <div className={styles.formGrid}>
+                                <div className={styles.formGroup}>
+                                    <label>Administrator Access</label>
+                                    <select
+                                        name="is_admin"
+                                        className={styles.modalInput}
+                                        value={String(form.is_admin)}
+                                        onChange={handleInputChange}
+                                    >
+                                        <option value="true">Yes - Administrator</option>
+                                        <option value="false">No - Standard User</option>
+                                    </select>
+                                    <small>
+                                        Administrators have access to administrative features.
+                                    </small>
+                                </div>
+
+                                <div className={styles.formGroup}>
+                                    <label>Account Status</label>
+                                    <select
+                                        name="is_active"
+                                        className={styles.modalInput}
+                                        value={String(form.is_active)}
+                                        onChange={handleInputChange}
+                                    >
+                                        <option value="true">Active</option>
+                                        <option value="false">Inactive</option>
+                                    </select>
+                                    <small>
+                                        Inactive users may not be able to access the system.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        {!editingUser && (
+                            <div className={styles.passwordNote}>
+                                <strong>Default Password</strong>
+                                <p>
+                                    The default password for newly created user accounts
+                                    and password resets is <strong>ljgym@123</strong>.
+                                    Users are encouraged to change their password upon
+                                    their first login.
+                                </p>
+                            </div>
+                        )}
+                    </div>
+                }
+            />
 
             <CustomToast
                 show={showToast}
                 message={toastText}
-                type={toasStatus}
+                type={toastStatus}
                 onClose={() => setShowToast(false)}
             />
-
-        </>
+        </div>
     );
 }

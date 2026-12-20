@@ -1,0 +1,166 @@
+
+.tableWrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #eee;
+    border-radius: 9px;
+}
+
+.table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    margin: 0;
+}
+
+.table thead th {
+    padding: 13px 14px;
+    background: #fffaf0;
+    color: #777;
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    border-bottom: 1px solid #f0e8d7;
+}
+
+.table tbody td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1f1f1;
+    color: #555;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+.table tbody tr:hover {
+    background: #fffdf8;
+}
+
+.planName {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    white-space: nowrap;
+}
+
+.planName strong {
+    color: #333;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+.planIcon {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff5dc;
+    color: #c68a0b;
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.daysBadge {
+    display: inline-flex;
+    padding: 5px 9px;
+    background: #f3f4f6;
+    color: #666;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.originalPrice {
+    color: #555 !important;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.discountInputWrapper {
+    display: flex;
+    align-items: center;
+    width: 125px;
+    height: 34px;
+    border: 1px solid #e5e5e5;
+    border-radius: 7px;
+    background: #fff;
+    overflow: hidden;
+    transition: 0.2s ease;
+}
+
+.discountInputWrapper:focus-within {
+    border-color: #ffbd32;
+    box-shadow: 0 0 0 3px rgba(255, 189, 50, 0.12);
+}
+
+.discountInputWrapper > span {
+    padding-left: 9px;
+    color: #999;
+    font-size: 11px;
+}
+
+.discountInput {
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 5px 8px 5px 5px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: #333;
+    font-size: 11px;
+}
+
+.discountInput::-webkit-inner-spin-button,
+.discountInput::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.discountInput[type="number"] {
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.discountedPrice {
+    display: inline-flex;
+    padding: 6px 10px;
+    background: #e9f8f0;
+    color: #18834e;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.emptyPlans {
+    min-height: 150px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #fffdf8;
+    border: 1px dashed #ead9b5;
+    border-radius: 9px;
+    color: #999;
+    font-size: 12px;
+}
+
+.emptyPlans svg {
+    color: #d99a13;
+    font-size: 22px;
+}
+
+.emptyPlans strong {
+    color: #555;
+    font-size: 13px;
+}

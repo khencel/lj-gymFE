@@ -1,0 +1,101 @@
+
+.goldDialog {
+    max-width: 650px;
+}
+
+.goldContent {
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.16);
+}
+
+/* Header */
+.goldHeader {
+    background: #fffaf0;
+    border-bottom: 1px solid #f2e6c9;
+    padding: 22px 26px;
+}
+
+.goldTitle {
+    color: #252525;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+}
+
+.goldHeader :global(.btn-close) {
+    opacity: 0.6;
+    box-shadow: none;
+}
+
+.goldHeader :global(.btn-close:hover) {
+    opacity: 1;
+}
+
+/* Body */
+.goldBody {
+    background: #ffffff;
+    padding: 28px 26px;
+}
+
+/* Footer */
+.goldFooter {
+    background: #ffffff;
+    border-top: 1px solid #eeeeee;
+    padding: 18px 26px;
+    gap: 10px;
+}
+
+.goldCancelButton {
+    background: #f5f5f5 !important;
+    border: 1px solid #e5e5e5 !important;
+    color: #555555 !important;
+    border-radius: 8px !important;
+    padding: 9px 20px !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease;
+}
+
+.goldCancelButton:hover {
+    background: #eaeaea !important;
+    border-color: #d5d5d5 !important;
+}
+
+.goldSaveButton {
+    background: #FFBD32 !important;
+    border: 1px solid #FFBD32 !important;
+    color: #252525 !important;
+    border-radius: 8px !important;
+    padding: 9px 22px !important;
+    font-weight: 700 !important;
+    transition: all 0.2s ease;
+}
+
+.goldSaveButton:hover {
+    background: #e5a51e !important;
+    border-color: #e5a51e !important;
+    color: #252525 !important;
+}
+
+.goldSaveButton:focus,
+.goldCancelButton:focus {
+    box-shadow: 0 0 0 3px rgba(255, 189, 50, 0.22) !important;
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .goldDialog {
+        margin: 12px;
+    }
+
+    .goldHeader,
+    .goldBody,
+    .goldFooter {
+        padding: 18px;
+    }
+
+    .goldTitle {
+        font-size: 18px;
+    }
+}
