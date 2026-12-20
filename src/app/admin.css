@@ -739,63 +739,320 @@ label{
    DARK MODE
 ========================= */
 
+
+/* =========================================
+   DARK MODE - GLOBAL
+========================================= */
+
 .dark-mode body {
-    background: #121212;
+    background: #121820;
     color: #e9ecef;
 }
 
-.dark-mode .admin-navbar {
-    background: #1e1e1e;
-    color: #ffffff;
-    border-bottom-color: #343a40;
-}
-
-.dark-mode .menu-button {
-    color: #ffffff;
-}
-
-.dark-mode .theme-toggle {
-    color: #ffc107;
-}
-
-.dark-mode .theme-toggle:hover {
-    background: #343a40;
-}
-
+.dark-mode .admin-wrapper,
 .dark-mode .admin-main {
-    background: #121212;
+    background: #121820;
+    color: #e9ecef;
 }
 
 .dark-mode .admin-content {
     color: #e9ecef;
 }
 
-/* Bootstrap Cards */
-.dark-mode .card {
-    background-color: #1e1e1e;
-    color: #ffffff;
-    border-color: #343a40;
+/* =========================================
+   NAVBAR
+========================================= */
+
+.dark-mode .admin-navbar {
+    background: #1c2531;
+    color: #f8f9fa;
+    border-bottom: 1px solid #344050;
 }
 
-/* Forms */
+.dark-mode .menu-button,
+.dark-mode .theme-toggle {
+    color: #f8f9fa;
+}
+
+.dark-mode .theme-toggle:hover {
+    background: #344050;
+}
+
+/* =========================================
+   CARDS
+========================================= */
+
+.dark-mode .card {
+    background-color: #1c2531;
+    color: #e9ecef;
+    border-color: #344050;
+}
+
+.dark-mode .card-header,
+.dark-mode .card-footer {
+    background-color: #222e3d;
+    color: #e9ecef;
+    border-color: #344050;
+}
+
+.dark-mode .card-body {
+    color: #e9ecef;
+}
+
+.dark-mode .card-title,
+.dark-mode h1,
+.dark-mode h2,
+.dark-mode h3,
+.dark-mode h4,
+.dark-mode h5,
+.dark-mode h6 {
+    color: #f8f9fa;
+}
+
+/* =========================================
+   TABLE - BOOTSTRAP 5.3
+========================================= */
+
+.dark-mode .table {
+    --bs-table-color: #e9ecef;
+    --bs-table-bg: #1c2531;
+    --bs-table-border-color: #344050;
+
+    --bs-table-striped-color: #e9ecef;
+    --bs-table-striped-bg: #222e3d;
+
+    --bs-table-hover-color: #ffffff;
+    --bs-table-hover-bg: #2b394b;
+
+    --bs-table-active-color: #ffffff;
+    --bs-table-active-bg: #2b394b;
+
+    color: var(--bs-table-color);
+    border-color: var(--bs-table-border-color);
+}
+
+/* Table header */
+
+.dark-mode .table thead th {
+    background-color: #263447 !important;
+    color: #ffffff !important;
+    border-color: #3b4b60 !important;
+}
+
+/* Table cells */
+
+.dark-mode .table tbody td,
+.dark-mode .table tbody th {
+    background-color: transparent;
+    color: #e9ecef;
+    border-color: #344050;
+}
+
+/* Striped rows */
+
+.dark-mode .table-striped > tbody > tr:nth-of-type(odd) > * {
+    --bs-table-color-type: #e9ecef;
+    --bs-table-bg-type: #222e3d;
+}
+
+/* Hover */
+
+.dark-mode .table-hover > tbody > tr:hover > * {
+    --bs-table-color-state: #ffffff;
+    --bs-table-bg-state: #2b394b;
+}
+
+/* Table light override */
+
+.dark-mode .table-light,
+.dark-mode .table-light th,
+.dark-mode .table-light td {
+    --bs-table-color: #e9ecef;
+    --bs-table-bg: #263447;
+    color: #e9ecef !important;
+    background-color: #263447 !important;
+}
+
+/* Responsive table */
+
+.dark-mode .table-responsive {
+    background-color: #1c2531;
+}
+
+/* =========================================
+   FORMS
+========================================= */
+
+.dark-mode .form-control,
+.dark-mode .form-select,
 .dark-mode input,
 .dark-mode textarea,
 .dark-mode select {
-    background-color: #2b2b2b;
-    color: #ffffff;
-    border-color: #495057;
+    background-color: #222e3d;
+    color: #f8f9fa;
+    border-color: #45566b;
 }
 
-/* Tables */
-.dark-mode .table {
-    --bs-table-bg: #1e1e1e;
-    --bs-table-color: #ffffff;
-    --bs-table-border-color: #343a40;
+.dark-mode .form-control:focus,
+.dark-mode .form-select:focus,
+.dark-mode input:focus,
+.dark-mode textarea:focus,
+.dark-mode select:focus {
+    background-color: #263447;
+    color: #ffffff;
+    border-color: #ffbd32;
+    box-shadow: 0 0 0 0.2rem rgba(255, 189, 50, 0.15);
+}
+
+.dark-mode .form-control::placeholder,
+.dark-mode input::placeholder,
+.dark-mode textarea::placeholder {
+    color: #9ca9b8;
+}
+
+.dark-mode .form-label,
+.dark-mode label {
+    color: #e9ecef;
+}
+
+.dark-mode .form-check-label {
+    color: #e9ecef;
+}
+
+.dark-mode .form-check-input {
+    background-color: #263447;
+    border-color: #68788c;
+}
+
+.dark-mode .form-check-input:checked {
+    background-color: #ffbd32;
+    border-color: #ffbd32;
+}
+
+/* =========================================
+   MODALS
+========================================= */
+
+.dark-mode .modal-content {
+    background-color: #1c2531;
+    color: #e9ecef;
+    border-color: #344050;
+}
+
+.dark-mode .modal-header,
+.dark-mode .modal-footer {
+    border-color: #344050;
+}
+
+.dark-mode .modal-title {
+    color: #ffffff;
+}
+
+.dark-mode .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+}
+
+/* =========================================
+   DROPDOWNS
+========================================= */
+
+.dark-mode .dropdown-menu {
+    background-color: #1c2531;
+    border-color: #344050;
+}
+
+.dark-mode .dropdown-item {
+    color: #e9ecef;
+}
+
+.dark-mode .dropdown-item:hover,
+.dark-mode .dropdown-item:focus {
+    background-color: #2b394b;
+    color: #ffffff;
+}
+
+.dark-mode .dropdown-divider {
+    border-color: #344050;
+}
+
+/* =========================================
+   PAGINATION
+========================================= */
+
+.dark-mode .pagination .page-link {
+    background-color: #1c2531;
+    color: #e9ecef;
+    border-color: #344050;
+}
+
+.dark-mode .pagination .page-link:hover {
+    background-color: #2b394b;
+    color: #ffffff;
+}
+
+.dark-mode .pagination .page-item.active .page-link {
+    background-color: #ffbd32;
+    border-color: #ffbd32;
+    color: #171b25;
+}
+
+.dark-mode .pagination .page-item.disabled .page-link {
+    background-color: #222e3d;
+    color: #778496;
+}
+
+/* =========================================
+   TEXT COLORS
+========================================= */
+
+.dark-mode .text-dark {
+    color: #e9ecef !important;
 }
 
 .dark-mode .text-muted {
-    color: #adb5bd !important;
+    color: #aab5c2 !important;
 }
+
+.dark-mode .bg-white {
+    background-color: #1c2531 !important;
+}
+
+.dark-mode .bg-light {
+    background-color: #222e3d !important;
+}
+
+.dark-mode .border,
+.dark-mode .border-bottom,
+.dark-mode .border-top {
+    border-color: #344050 !important;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.dark-mode .btn-outline-secondary {
+    color: #e9ecef;
+    border-color: #68788c;
+}
+
+.dark-mode .btn-outline-secondary:hover {
+    background-color: #344050;
+    color: #ffffff;
+}
+
+/* =========================================
+   LINKS
+========================================= */
+
+.dark-mode a {
+    color: #ffbd32;
+}
+
+.dark-mode a:hover {
+    color: #ffd36b;
+}
+
 
 
 /* =========================
