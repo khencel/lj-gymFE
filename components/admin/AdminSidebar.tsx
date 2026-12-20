@@ -1,29 +1,112 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+
+import {
+    LayoutDashboard,
+    Users,
+    UserCog,
+    CreditCard,
+    Package,
+    Ticket,
+    Tags,
+    ShoppingCart,
+    ClipboardList,
+    Settings,
+    ChevronDown,
+    Dumbbell,
+    LogOut,
+    Menu,
+    X,
+    UserRound,
+    PanelLeftClose,
+    PanelLeftOpen
+} from "lucide-react";
+
 import { getUserFromToken, TokenPayload } from "@/services/auth";
 
-export default function Sidebar({ open }: { open: boolean }) {
+import styles from "./Sidebar.module.css";
+
+interface SidebarProps {
+    open: boolean;
+    onToggle?: () => void;
+}
+
+interface MenuItem {
+    label: string;
+    href: string;
+    icon: React.ElementType;
+    adminOnly?: boolean;
+}
+
+export default function Sidebar({ open, onToggle }: SidebarProps) {
     const pathname = usePathname();
+
+    const [user, setUser] = useState<TokenPayload | null>(null);
 
     const [managementOpen, setManagementOpen] = useState(
         pathname.startsWith("/management")
     );
 
-    const [user, setUser] = useState<TokenPayload | null>(null);
-
     const isAdmin = user?.is_admin === true;
 
     useEffect(() => {
         setUser(getUserFromToken());
+    }, []);
 
+    useEffect(() => {
         if (pathname.startsWith("/management")) {
             setManagementOpen(true);
         }
     }, [pathname]);
+
+    // ==============================
+    // MENU ITEMS
+    // ==============================
+
+    const managementMenus: MenuItem[] = [
+        {
+            label: "Members",
+            href: "/management/members",
+            icon: Users
+        },
+        {
+            label: "Users",
+            href: "/management/users",
+            icon: UserCog,
+            adminOnly: true
+        },
+        {
+            label: "Membership",
+            href: "/management/membership",
+            icon: CreditCard,
+            adminOnly: true
+        },
+        {
+            label: "Add-ons",
+            href: "/management/add-ons",
+            icon: Package,
+            adminOnly: true
+        },
+        {
+            label: "Voucher",
+            href: "/management/voucher",
+            icon: Ticket,
+            adminOnly: true
+        },
+        {
+            label: "Promo",
+            href: "/management/promo",
+            icon: Tags,
+            adminOnly: true
+        }
+    ];
+
+    // ==============================
+    // ACTIVE ROUTES
+    // ==============================
 
     const isActive = (path: string) => pathname === path;
 
@@ -36,221 +119,270 @@ export default function Sidebar({ open }: { open: boolean }) {
             pathname.startsWith("/management/");
     };
 
+    // ==============================
+    // USER INFORMATION
+    // ==============================
+
+    const firstName = user?.first_name || "Admin";
+    const lastName = user?.last_name || "";
+    const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase();
+
+    // ==============================
+    // RENDER MENU ITEM
+    // ==============================
+
+    const renderMenuItem = (item: MenuItem) => {
+        if (item.adminOnly && !isAdmin) return null;
+
+        const Icon = item.icon;
+        const active = isSubActive(item.href);
+
+        return (
+            <Link
+                key={item.href}
+                href={item.href}
+                title={!open ? item.label : undefined}
+                className={`${styles.menuItem} ${
+                    active ? styles.active : ""
+                }`}
+            >
+                <Icon className={styles.menuIcon} size={19} />
+
+                <span className={styles.menuText}>
+                    {item.label}
+                </span>
+
+                {active && (
+                    <span className={styles.activeIndicator} />
+                )}
+            </Link>
+        );
+    };
+
+    // ==============================
+    // RENDER
+    // ==============================
+
     return (
         <aside
-            className={`admin-sidebar ${
-                open ? "sidebar-open" : "sidebar-closed"
+            className={`${styles.sidebar} ${
+                open ? styles.sidebarOpen : styles.sidebarClosed
             }`}
         >
             {/* BRAND */}
-            <div className="sidebar-brand">
-                {!open && (
-                    <span className="brand-icon">LJ</span>
+
+            <div className={styles.brand}>
+                <div className={styles.brandLogo}>
+                    <Dumbbell size={23} />
+                </div>
+
+                {open && (
+                    <div className={styles.brandInfo}>
+                        <h5>LJ GYM</h5>
+                        <span>Management System</span>
+                    </div>
                 )}
 
-                <span className="sidebar-text">
-                    <img
-                        src="/logo.png"
-                        style={{ width: "180px" }}
-                        alt="LJ Gym Logo"
-                    />
-                </span>
+                {onToggle && (
+                    <button
+                        type="button"
+                        className={styles.collapseButton}
+                        onClick={onToggle}
+                        title={open ? "Collapse Sidebar" : "Expand Sidebar"}
+                    >
+                        {open ? (
+                            <PanelLeftClose size={18} />
+                        ) : (
+                            <PanelLeftOpen size={18} />
+                        )}
+                    </button>
+                )}
             </div>
 
-            {/* USER */}
-            <div className="sidebar-user">
-                <div className="user-avatar">
-                    <span className="text-capitalize">
-                        {user?.first_name?.charAt(0) || "A"}
-                        {user?.last_name?.charAt(0) || "A"}
-                    </span>
+            {/* USER PROFILE */}
+
+            <div className={styles.userProfile}>
+                <div className={styles.userAvatar}>
+                    {initials || <UserRound size={20} />}
                 </div>
 
-                <div className="sidebar-text text-capitalize">
-                    <div style={{ fontWeight: 600 }}>
-                        {user?.first_name || "Admin"}
+                {open && (
+                    <div className={styles.userInfo}>
+                        <strong>
+                            {firstName} {lastName}
+                        </strong>
+
+                        <span>
+                            {isAdmin ? "Administrator" : "Staff"}
+                        </span>
                     </div>
-
-                    <small style={{ color: "#adb5bd" }}>
-                        {user?.last_name || "Admin"}
-                    </small>
-                </div>
+                )}
             </div>
 
             {/* MENU */}
-            <div className="sidebar-menu">
 
-                <div className="menu-title sidebar-text">
-                    Main Navigation
+            <div className={styles.menuContainer}>
+
+                {/* MAIN */}
+
+                <div className={styles.menuSection}>
+                    {open && (
+                        <div className={styles.sectionTitle}>
+                            MAIN MENU
+                        </div>
+                    )}
+
+                    <Link
+                        href="/dashboard"
+                        title={!open ? "Dashboard" : undefined}
+                        className={`${styles.menuItem} ${
+                            isActive("/dashboard") ? styles.active : ""
+                        }`}
+                    >
+                        <LayoutDashboard className={styles.menuIcon} size={19} />
+                        <span className={styles.menuText}>Dashboard</span>
+
+                        {isActive("/dashboard") && (
+                            <span className={styles.activeIndicator} />
+                        )}
+                    </Link>
                 </div>
 
-                {/* DASHBOARD - ALL USERS */}
-                <Link
-                    href="/dashboard"
-                    className={`menu-item ${
-                        isActive("/dashboard") ? "active" : ""
-                    }`}
-                >
-                    <span className="menu-icon">📊</span>
-                    <span className="sidebar-text">Dashboard</span>
-                </Link>
+                {/* MANAGEMENT */}
 
-            
-                
-                {/* MANAGEMENT - ALL USERS */}
-                <div>
-                    <div
-                        className={`menu-item ${
-                            isManagementActive() ? "active" : ""
+                <div className={styles.menuSection}>
+                    {open && (
+                        <div className={styles.sectionTitle}>
+                            MANAGEMENT
+                        </div>
+                    )}
+
+                    <button
+                        type="button"
+                        title={!open ? "Management" : undefined}
+                        className={`${styles.menuItem} ${
+                            isManagementActive() ? styles.active : ""
                         }`}
                         onClick={() => {
-                            if (!open) return;
-                            setManagementOpen(!managementOpen);
+                            if (!open) {
+                                onToggle?.();
+                                setManagementOpen(true);
+                                return;
+                            }
+
+                            setManagementOpen(prev => !prev);
                         }}
                     >
-                        <span className="menu-icon">🗂️</span>
+                        <Users className={styles.menuIcon} size={19} />
 
-                        <span className="sidebar-text">
+                        <span className={styles.menuText}>
                             Management
                         </span>
 
                         {open && (
-                            <span
-                                className={`dropdown-arrow ${
-                                    managementOpen ? "rotate" : ""
+                            <ChevronDown
+                                size={16}
+                                className={`${styles.dropdownIcon} ${
+                                    managementOpen ? styles.dropdownOpen : ""
                                 }`}
-                            >
-                                ▾
-                            </span>
+                            />
                         )}
-                    </div>
+
+                        {isManagementActive() && (
+                            <span className={styles.activeIndicator} />
+                        )}
+                    </button>
 
                     {open && managementOpen && (
-                        <div className="submenu">
-
-                            {/* MEMBERS - ALL USERS */}
-                            <Link
-                                href="/management/members"
-                                className={`submenu-item ${
-                                    isSubActive("/management/members")
-                                        ? "sub-active"
-                                        : ""
-                                }`}
-                            >
-                                <span>🏫</span>
-                                Members
-                            </Link>
-
-                            {/* ADMIN ONLY */}
-                            {isAdmin && (
-                                <>
-                                    <Link
-                                        href="/management/users"
-                                        className={`submenu-item ${
-                                            isSubActive("/management/users")
-                                                ? "sub-active"
-                                                : ""
-                                        }`}
-                                    >
-                                        <span>👨‍🎓</span>
-                                        Users
-                                    </Link>
-
-                                    <Link
-                                        href="/management/membership"
-                                        className={`submenu-item ${
-                                            isSubActive("/management/membership")
-                                                ? "sub-active"
-                                                : ""
-                                        }`}
-                                    >
-                                        <span>🏫</span>
-                                        Membership
-                                    </Link>
-
-                                    <Link
-                                        href="/management/add-ons"
-                                        className={`submenu-item ${
-                                            isSubActive("/management/add-ons")
-                                                ? "sub-active"
-                                                : ""
-                                        }`}
-                                    >
-                                        <span>🏫</span>
-                                        Add-ons
-                                    </Link>
-
-                                    <Link
-                                        href="/management/voucher"
-                                        className={`submenu-item ${
-                                            isSubActive("/management/voucher")
-                                                ? "sub-active"
-                                                : ""
-                                        }`}
-                                    >
-                                        <span>🏫</span>
-                                        Voucher
-                                    </Link>
-
-                                    <Link
-                                        href="/management/promo"
-                                        className={`submenu-item ${
-                                            isSubActive("/management/promo")
-                                                ? "sub-active"
-                                                : ""
-                                        }`}
-                                    >
-                                        <span>🏫</span>
-                                        Promo
-                                    </Link>
-                                </>
-                            )}
+                        <div className={styles.submenu}>
+                            {managementMenus.map(renderMenuItem)}
                         </div>
                     )}
                 </div>
 
+                {/* OPERATIONS */}
 
-                {/* POS - ALL USERS */}
-                <Link
-                    href="/pos"
-                    className={`menu-item ${
-                        isActive("/pos") ? "active" : ""
-                    }`}
-                >
-                    <span className="menu-icon">📈</span>
-                    <span className="sidebar-text">POS</span>
-                </Link>
+                <div className={styles.menuSection}>
+                    {open && (
+                        <div className={styles.sectionTitle}>
+                            OPERATIONS
+                        </div>
+                    )}
 
-                {/* REPORTS - ALL USERS */}
-                <Link
-                    href="/reports"
-                    className={`menu-item ${
-                        isActive("/reports") ? "active" : ""
-                    }`}
-                >
-                    <span className="menu-icon">📈</span>
-                    <span className="sidebar-text">Reports</span>
-                </Link>
+                    <Link
+                        href="/pos"
+                        title={!open ? "POS" : undefined}
+                        className={`${styles.menuItem} ${
+                            isSubActive("/pos") ? styles.active : ""
+                        }`}
+                    >
+                        <ShoppingCart className={styles.menuIcon} size={19} />
+                        <span className={styles.menuText}>POS</span>
+
+                        {isSubActive("/pos") && (
+                            <span className={styles.activeIndicator} />
+                        )}
+                    </Link>
+
+                    <Link
+                        href="/reports"
+                        title={!open ? "Reports" : undefined}
+                        className={`${styles.menuItem} ${
+                            isSubActive("/reports") ? styles.active : ""
+                        }`}
+                    >
+                        <ClipboardList className={styles.menuIcon} size={19} />
+                        <span className={styles.menuText}>Reports</span>
+
+                        {isSubActive("/reports") && (
+                            <span className={styles.activeIndicator} />
+                        )}
+                    </Link>
+                </div>
 
                 {/* SYSTEM - ADMIN ONLY */}
+
                 {isAdmin && (
-                    <>
-                        <div className="menu-title sidebar-text">
-                            System
-                        </div>
+                    <div className={styles.menuSection}>
+                        {open && (
+                            <div className={styles.sectionTitle}>
+                                SYSTEM
+                            </div>
+                        )}
 
                         <Link
                             href="/settings"
-                            className={`menu-item ${
-                                isActive("/settings") ? "active" : ""
+                            title={!open ? "Settings" : undefined}
+                            className={`${styles.menuItem} ${
+                                isSubActive("/settings") ? styles.active : ""
                             }`}
                         >
-                            <span className="menu-icon">⚙️</span>
-                            <span className="sidebar-text">Settings</span>
-                        </Link>
-                    </>
-                )}
+                            <Settings className={styles.menuIcon} size={19} />
+                            <span className={styles.menuText}>Settings</span>
 
+                            {isSubActive("/settings") && (
+                                <span className={styles.activeIndicator} />
+                            )}
+                        </Link>
+                    </div>
+                )}
+            </div>
+
+            {/* FOOTER */}
+
+            <div className={styles.sidebarFooter}>
+                {open ? (
+                    <>
+                        <div className={styles.footerLogo}>
+                            <Dumbbell size={16} />
+                            <span>LJ Gym System</span>
+                        </div>
+
+                        <small>Management Portal</small>
+                    </>
+                ) : (
+                    <Dumbbell size={20} />
+                )}
             </div>
         </aside>
     );
