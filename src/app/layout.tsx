@@ -4,6 +4,15 @@ import "./globals.css";
 // import Navigation from "../../../components/Navigation";
 import Providers from "./provider"
 
+
+export const metadata = {
+  title: "LJ Fitness Gym",
+  icons: {
+    icon: "/Metallic LJ Fitness Gym Logo (1).png",
+    apple: "/Metallic LJ Fitness Gym Logo (1).png",
+  },
+};
+
 export default function RootLayout({
     children,
 }: {
