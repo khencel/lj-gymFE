@@ -439,7 +439,7 @@ export default function UsersPage() {
                                                     <FaRegTrashAlt />
                                                 </button>
 
-                                                <Link href={`users/${user.id}`}>
+                                                {/* <Link href={`users/${user.id}`}>
                                                 <button
                                                     className="btn btn-sm btn-outline-primary me-2"
                                                     
@@ -448,7 +448,7 @@ export default function UsersPage() {
                                                 >
                                                     <FaCommentDollar />
                                                 </button>
-                                                </Link>
+                                                </Link> */}
                                             </td>
 
                                         </tr>

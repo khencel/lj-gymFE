@@ -125,6 +125,36 @@ export const getDataByIdNoPagination = async <T,>(
 
 
 // ========================================
+// GET DATA WITH QUERY PARAMS (NO PAGINATION)
+// Para sa mga endpoint na may filters pero hindi paginated,
+// hal. summary/totals. Ang query string ay inilalagay
+// pagkatapos ng trailing slash.
+// ========================================
+
+export const getDataWithParams = async <T,>(
+    endpoint: string,
+    params: Record<string, string> = {}
+): Promise<T> => {
+
+    const query = new URLSearchParams(params).toString();
+
+    const response = await fetch(
+        `${API_URL}/api/${endpoint}/${query ? `?${query}` : ""}`,
+        {
+            method: "GET",
+            headers: getAuthHeaders(),
+        }
+    );
+
+    if (!response.ok) {
+        await handleApiError(response, "Failed to fetch data");
+    }
+
+    return response.json();
+};
+
+
+// ========================================
 // CREATE RECORD
 // ========================================
 
@@ -235,7 +265,7 @@ export const deleteRecord = async (
 
 export const getAPI = async (
     endpoint: string,
-  
+
 ): Promise<void> => {
 
     const response = await fetch(

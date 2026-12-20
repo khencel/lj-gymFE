@@ -15,6 +15,7 @@ import { BsPersonCheck, BsBoxArrowInRight, BsCashStack } from "react-icons/bs";
 import { getDataByIdNoPagination } from "@/lib/api/apiEndpoint";
 import { DashboardData } from "../../../../types/Dashboard";
 import RecentTransactionPage from "./RecentTransaction";
+import { getUserFromToken, TokenPayload } from "@/services/auth";
 
 interface ActiveMember {
     member_id: number;
@@ -50,6 +51,16 @@ export default function DashboardPage() {
 
         transaction: []
     });
+
+    const [isAdmin, setIsAdmin] = useState(false);
+
+    useEffect(() => {
+        const user = getUserFromToken() as TokenPayload | null;
+
+        setIsAdmin(
+            user?.is_admin === true
+        );
+    }, []);
 
     const [revenueData, setRevenueData] = useState<
         Partial<Record<"week" | "month" | "year", { name: string; revenue: number; members: number }[]>>
@@ -337,294 +348,297 @@ export default function DashboardPage() {
 
 
             {/* ================= INTERACTIVE CHART ================= */}
-            <div className="row g-4 mb-4">
+            {isAdmin && (
+                <div className="row g-4 mb-4">
 
-                <div className="col-lg-8">
-                    <div className="card border-0 shadow-sm chart-card h-100">
+                    <div className="col-lg-8">
+                        <div className="card border-0 shadow-sm chart-card h-100">
 
-                        <div className="card-header bg-white border-0 p-4">
+                            <div className="card-header bg-white border-0 p-4">
 
-                            <div className="d-flex flex-column flex-md-row justify-content-between gap-3">
+                                <div className="d-flex flex-column flex-md-row justify-content-between gap-3">
 
-                                <div>
-                                    <h5 className="fw-bold mb-1">
-                                        Performance Overview
-                                    </h5>
+                                    <div>
+                                        <h5 className="fw-bold mb-1">
+                                            Performance Overview
+                                        </h5>
 
-                                    <p className="text-muted small mb-0">
-                                        Track your gym revenue and new memberships.
-                                    </p>
-                                </div>
-
-
-                                {/* Chart Type */}
-                                <div className="btn-group btn-group-sm">
-                                    <button
-                                        className={`btn ${
-                                            activeChart === "revenue"
-                                                ? "btn-primary"
-                                                : "btn-outline-secondary"
-                                        }`}
-                                        onClick={() =>
-                                            setActiveChart("revenue")
-                                        }
-                                    >
-                                        Revenue
-                                    </button>
-
-                                    <button
-                                        className={`btn ${
-                                            activeChart === "members"
-                                                ? "btn-primary"
-                                                : "btn-outline-secondary"
-                                        }`}
-                                        onClick={() =>
-                                            setActiveChart("members")
-                                        }
-                                    >
-                                        Members
-                                    </button>
-                                </div>
-
-                            </div>
+                                        <p className="text-muted small mb-0">
+                                            Track your gym revenue and new memberships.
+                                        </p>
+                                    </div>
 
 
-                            {/* Period Filter */}
-                            <div className="chart-period mt-4">
-
-                                <button
-                                    className={
-                                        chartPeriod === "week"
-                                            ? "active"
-                                            : ""
-                                    }
-                                    onClick={() =>
-                                        setChartPeriod("week")
-                                    }
-                                >
-                                    Week
-                                </button>
-
-                                <button
-                                    className={
-                                        chartPeriod === "month"
-                                            ? "active"
-                                            : ""
-                                    }
-                                    onClick={() =>
-                                        setChartPeriod("month")
-                                    }
-                                >
-                                    Month
-                                </button>
-
-                                <button
-                                    className={
-                                        chartPeriod === "year"
-                                            ? "active"
-                                            : ""
-                                    }
-                                    onClick={() =>
-                                        setChartPeriod("year")
-                                    }
-                                >
-                                    Year
-                                </button>
-
-                            </div>
-
-                        </div>
-
-
-                        <div className="card-body p-4">
-                            <div style={{ width: "100%", height: 330 }}>
-
-                                <ResponsiveContainer>
-                                    <AreaChart
-                                        data={chartData}
-                                        margin={{
-                                            top: 10,
-                                            right: 10,
-                                            left: -15,
-                                            bottom: 0,
-                                        }}
-                                    >
-                                        <defs>
-                                            <linearGradient
-                                                id="colorValue"
-                                                x1="0"
-                                                y1="0"
-                                                x2="0"
-                                                y2="1"
-                                            >
-                                                <stop
-                                                    offset="5%"
-                                                    stopColor="#201073"
-                                                    stopOpacity={0.35}
-                                                />
-
-                                                <stop
-                                                    offset="95%"
-                                                    stopColor="#201073"
-                                                    stopOpacity={0}
-                                                />
-                                            </linearGradient>
-                                        </defs>
-
-                                        <CartesianGrid
-                                            strokeDasharray="3 3"
-                                            vertical={false}
-                                        />
-
-                                        <XAxis
-                                            dataKey="name"
-                                            axisLine={false}
-                                            tickLine={false}
-                                        />
-
-                                        <YAxis
-                                            axisLine={false}
-                                            tickLine={false}
-                                            tickFormatter={(value) =>
+                                    {/* Chart Type */}
+                                    <div className="btn-group btn-group-sm">
+                                        <button
+                                            className={`btn ${
                                                 activeChart === "revenue"
-                                                    ? `₱${value / 1000}k`
-                                                    : value
+                                                    ? "btn-primary"
+                                                    : "btn-outline-secondary"
+                                            }`}
+                                            onClick={() =>
+                                                setActiveChart("revenue")
                                             }
-                                        />
+                                        >
+                                            Revenue
+                                        </button>
 
-                                        <Tooltip
-                                            formatter={(value) => {
-                                                if (
-                                                    activeChart ===
-                                                    "revenue"
-                                                ) {
-                                                    return [
-                                                        `₱${Number(
-                                                            value
-                                                        ).toLocaleString()}`,
-                                                        "Revenue",
-                                                    ];
+                                        <button
+                                            className={`btn ${
+                                                activeChart === "members"
+                                                    ? "btn-primary"
+                                                    : "btn-outline-secondary"
+                                            }`}
+                                            onClick={() =>
+                                                setActiveChart("members")
+                                            }
+                                        >
+                                            Members
+                                        </button>
+                                    </div>
+
+                                </div>
+
+
+                                {/* Period Filter */}
+                                <div className="chart-period mt-4">
+
+                                    <button
+                                        className={
+                                            chartPeriod === "week"
+                                                ? "active"
+                                                : ""
+                                        }
+                                        onClick={() =>
+                                            setChartPeriod("week")
+                                        }
+                                    >
+                                        Week
+                                    </button>
+
+                                    <button
+                                        className={
+                                            chartPeriod === "month"
+                                                ? "active"
+                                                : ""
+                                        }
+                                        onClick={() =>
+                                            setChartPeriod("month")
+                                        }
+                                    >
+                                        Month
+                                    </button>
+
+                                    <button
+                                        className={
+                                            chartPeriod === "year"
+                                                ? "active"
+                                                : ""
+                                        }
+                                        onClick={() =>
+                                            setChartPeriod("year")
+                                        }
+                                    >
+                                        Year
+                                    </button>
+
+                                </div>
+
+                            </div>
+
+
+                            <div className="card-body p-4">
+                                <div style={{ width: "100%", height: 330 }}>
+
+                                    <ResponsiveContainer>
+                                        <AreaChart
+                                            data={chartData}
+                                            margin={{
+                                                top: 10,
+                                                right: 10,
+                                                left: -15,
+                                                bottom: 0,
+                                            }}
+                                        >
+                                            <defs>
+                                                <linearGradient
+                                                    id="colorValue"
+                                                    x1="0"
+                                                    y1="0"
+                                                    x2="0"
+                                                    y2="1"
+                                                >
+                                                    <stop
+                                                        offset="5%"
+                                                        stopColor="#201073"
+                                                        stopOpacity={0.35}
+                                                    />
+
+                                                    <stop
+                                                        offset="95%"
+                                                        stopColor="#201073"
+                                                        stopOpacity={0}
+                                                    />
+                                                </linearGradient>
+                                            </defs>
+
+                                            <CartesianGrid
+                                                strokeDasharray="3 3"
+                                                vertical={false}
+                                            />
+
+                                            <XAxis
+                                                dataKey="name"
+                                                axisLine={false}
+                                                tickLine={false}
+                                            />
+
+                                            <YAxis
+                                                axisLine={false}
+                                                tickLine={false}
+                                                tickFormatter={(value) =>
+                                                    activeChart === "revenue"
+                                                        ? `₱${value / 1000}k`
+                                                        : value
                                                 }
+                                            />
 
-                                                return [
-                                                    `${value}`,
-                                                    "New Members",
-                                                ];
-                                            }}
-                                        />
+                                            <Tooltip
+                                                formatter={(value) => {
+                                                    if (
+                                                        activeChart ===
+                                                        "revenue"
+                                                    ) {
+                                                        return [
+                                                            `₱${Number(
+                                                                value
+                                                            ).toLocaleString()}`,
+                                                            "Revenue",
+                                                        ];
+                                                    }
 
-                                        <Area
-                                            type="monotone"
-                                            dataKey={dataKey}
-                                            stroke="#201073"
-                                            strokeWidth={3}
-                                            fill="url(#colorValue)"
-                                            animationDuration={800}
-                                            animationEasing="ease-out"
-                                            activeDot={{
-                                                r: 7,
-                                            }}
-                                        />
+                                                    return [
+                                                        `${value}`,
+                                                        "New Members",
+                                                    ];
+                                                }}
+                                            />
 
-                                    </AreaChart>
-                                </ResponsiveContainer>
+                                            <Area
+                                                type="monotone"
+                                                dataKey={dataKey}
+                                                stroke="#201073"
+                                                strokeWidth={3}
+                                                fill="url(#colorValue)"
+                                                animationDuration={800}
+                                                animationEasing="ease-out"
+                                                activeDot={{
+                                                    r: 7,
+                                                }}
+                                            />
 
-                            </div>
-                        </div>
+                                        </AreaChart>
+                                    </ResponsiveContainer>
 
-                    </div>
-                </div>
-
-
-                {/* ================= MEMBERSHIP STATUS ================= */}
-                <div className="col-lg-4">
-                    <div className="card border-0 shadow-sm h-100">
-
-                        <div className="card-header bg-white border-0 p-4">
-                            <h5 className="fw-bold mb-1">
-                                Membership Status
-                            </h5>
-
-                            <p className="text-muted small mb-0">
-                                Current member overview
-                            </p>
-                        </div>
-
-
-                        <div className="card-body p-4">
-
-                            <div className="status-item">
-                                <div className="d-flex justify-content-between mb-2">
-                                    <span>
-                                        <i className="bi bi-circle-fill text-success me-2"></i>
-                                        Active
-                                    </span>
-
-                                    <strong>{activeMembers}</strong>
                                 </div>
-
-                                <div className="progress">
-                                    <div
-                                        className="progress-bar bg-success"
-                                        style={{ width: `${percentOf(activeMembers)}%` }}
-                                    />
-                                </div>
-                            </div>
-
-
-                            <div className="status-item">
-                                <div className="d-flex justify-content-between mb-2">
-                                    <span>
-                                        <i className="bi bi-circle-fill text-warning me-2"></i>
-                                        Expiring Soon
-                                    </span>
-
-                                    <strong>{expiringCount}</strong>
-                                </div>
-
-                                <div className="progress">
-                                    <div
-                                        className="progress-bar bg-warning"
-                                        style={{ width: `${percentOf(expiringCount)}%` }}
-                                    />
-                                </div>
-                            </div>
-
-
-                            <div className="status-item">
-                                <div className="d-flex justify-content-between mb-2">
-                                    <span>
-                                        <i className="bi bi-circle-fill text-danger me-2"></i>
-                                        Inactive
-                                    </span>
-
-                                    <strong>{inactiveMembers}</strong>
-                                </div>
-
-                                <div className="progress">
-                                    <div
-                                        className="progress-bar bg-danger"
-                                        style={{ width: `${percentOf(inactiveMembers)}%` }}
-                                    />
-                                </div>
-                            </div>
-
-
-                            <div className="membership-total">
-                                <i className="bi bi-people"></i>
-
-                                <h2>{totalMembers.toLocaleString("en-PH")}</h2>
-
-                                <span>
-                                    Total Registered Members
-                                </span>
                             </div>
 
                         </div>
                     </div>
-                </div>
+                
 
-            </div>
+
+                    {/* ================= MEMBERSHIP STATUS ================= */}
+                    <div className="col-lg-4">
+                        <div className="card border-0 shadow-sm h-100">
+
+                            <div className="card-header bg-white border-0 p-4">
+                                <h5 className="fw-bold mb-1">
+                                    Membership Status
+                                </h5>
+
+                                <p className="text-muted small mb-0">
+                                    Current member overview
+                                </p>
+                            </div>
+
+
+                            <div className="card-body p-4">
+
+                                <div className="status-item">
+                                    <div className="d-flex justify-content-between mb-2">
+                                        <span>
+                                            <i className="bi bi-circle-fill text-success me-2"></i>
+                                            Active
+                                        </span>
+
+                                        <strong>{activeMembers}</strong>
+                                    </div>
+
+                                    <div className="progress">
+                                        <div
+                                            className="progress-bar bg-success"
+                                            style={{ width: `${percentOf(activeMembers)}%` }}
+                                        />
+                                    </div>
+                                </div>
+
+
+                                <div className="status-item">
+                                    <div className="d-flex justify-content-between mb-2">
+                                        <span>
+                                            <i className="bi bi-circle-fill text-warning me-2"></i>
+                                            Expiring Soon
+                                        </span>
+
+                                        <strong>{expiringCount}</strong>
+                                    </div>
+
+                                    <div className="progress">
+                                        <div
+                                            className="progress-bar bg-warning"
+                                            style={{ width: `${percentOf(expiringCount)}%` }}
+                                        />
+                                    </div>
+                                </div>
+
+
+                                <div className="status-item">
+                                    <div className="d-flex justify-content-between mb-2">
+                                        <span>
+                                            <i className="bi bi-circle-fill text-danger me-2"></i>
+                                            Inactive
+                                        </span>
+
+                                        <strong>{inactiveMembers}</strong>
+                                    </div>
+
+                                    <div className="progress">
+                                        <div
+                                            className="progress-bar bg-danger"
+                                            style={{ width: `${percentOf(inactiveMembers)}%` }}
+                                        />
+                                    </div>
+                                </div>
+
+
+                                <div className="membership-total">
+                                    <i className="bi bi-people"></i>
+
+                                    <h2>{totalMembers.toLocaleString("en-PH")}</h2>
+
+                                    <span>
+                                        Total Registered Members
+                                    </span>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            )}
 
 
             {/* ================= EXPIRING MEMBERSHIPS ================= */}
