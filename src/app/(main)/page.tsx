@@ -73,7 +73,7 @@ export default function LoginPage() {
             });
 
             Cookies.set("access_token", response.access, {
-                expires: rememberMe ? 7 / 24 : undefined,
+                expires: rememberMe ? 1 : undefined,
                 secure: process.env.NODE_ENV === "production",
                 sameSite: "strict",
                 path: "/",
