@@ -621,7 +621,7 @@ export default function UsersPage() {
                                         onChange={handleInputChange}
                                     >
                                         <option value="true">Yes - Administrator</option>
-                                        <option value="false">No - Standard User</option>
+                                        <option value="false">No - Staff User</option>
                                     </select>
                                     <small>
                                         Administrators have access to administrative features.
